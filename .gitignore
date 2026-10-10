@@ -1,0 +1,17 @@
+# 데이터셋 (첫 실행 시 자동 다운로드: MVTec AD ~5GB, ImageNette ~1.5GB)
+data/
+
+# 학습 결과·체크포인트 (용량이 커서 Google Drive 등으로 따로 공유)
+results/
+*.ckpt
+*.pt
+*.pth
+*.onnx
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# macOS
+.DS_Store

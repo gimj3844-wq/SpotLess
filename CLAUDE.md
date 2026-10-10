@@ -1,0 +1,143 @@
+# SpotLess — 캡스톤디자인2 (IC-PBL, Weflo)
+
+이 폴더는 명지대학교 정보통신공학과 캡스톤디자인2 과제 "SpotLess"의 프로젝트 폴더입니다.
+Claude Code는 이 폴더에서 작업을 시작할 때마다 이 파일을 읽고 아래 맥락을 참고하세요.
+
+## 과제 개요
+
+- 과제명: 비지도 학습(이상 탐지) 기반 모빌리티 기기 표면 미세 결함 자동 탐지·위치 시각화 및 모델 경량화 AI 시스템 "SpotLess"
+- 연계 기업: Weflo (IC-PBL 기업연계 과제)
+- 담당 교수: 안진현
+- 핵심 문제: 드론·로봇 등 모빌리티 기기 표면의 흠집·래핑 불량 같은 미세 결함을, 정상 이미지만 학습하는 비지도 이상 탐지(Anomaly Detection)로 자동 탐지·시각화
+- 비교 축 1: 비지도 이상 탐지 3종(Autoencoder·PatchCore·EfficientAD) vs 지도 학습 CNN(ResNet) 베이스라인
+- 비교 축 2: 백본 경량화(WideResNet-50 → ResNet-18 → MobileNetV3) + PatchCore coreset 축소 + 사후 양자화(PTQ, FP32→INT8, ONNX·OpenVINO)로 서버(GPU) vs 엣지(CPU) 디바이스별 정확도-속도-크기 트레이드오프 분석
+- 최종 산출물: 이미지 업로드 → 결함 판별 → 히트맵 시각화 → 기법·디바이스별 성능 비교를 보여주는 웹 대시보드(Streamlit), 여유 시 라즈베리파이 실물 배포
+
+## 팀 구성 및 역할 분담
+
+| 이름 | 학번 | 역할 |
+|---|---|---|
+| 정승원 (팀장) | 60211972 | AI 이상 탐지 모델 및 경량화 실험 구현, 데이터 수집·전처리, 보고서·회의록 작성 |
+| 김지수 | 60211912 | 웹 대시보드(프론트, Streamlit) 구현, AI 모델 학습·평가, (여유 시) 라즈베리파이 배포·발표 |
+| 문지은 | 60222461 | 결과 시각화(히트맵), 성능 비교·트레이드오프 분석, PPT 제작 |
+
+## 개발 환경 (이미 구축 완료)
+
+- 로컬 머신: MacBook Air (Apple Silicon)
+- 에디터: VS Code, 이 폴더(`SpotLess`, 기존 `캡디2`에서 한글 경로 문제로 영문명 변경)를 워크스페이스로 사용
+- conda 가상환경: `anomaly`
+  - Python 3.11.16
+  - torch 2.14.1 (MPS 사용 가능 — Apple GPU)
+  - timm 1.0.30
+  - anomalib 2.6.2
+- VS Code 인터프리터: `anomaly` 환경 (`/opt/anaconda3/envs/anomaly/bin/python`)으로 설정됨
+- 패키지 목록: `~/anomaly-requirements.txt`에 저장됨 (`pip install -r`로 팀원과 환경 동기화 가능)
+- MPS에서 지원 안 되는 연산으로 오류가 나면 `export PYTORCH_ENABLE_MPS_FALLBACK=1` 설정하거나 `accelerator="cpu"`로 전환
+- **주의 (경로 관련)**: anomalib `validate_path`가 한글이 포함된 경로를 "non-printable characters"로 오판해 `ValueError`를 던진다. 프로젝트 폴더 경로(및 상위 폴더 경로)에 한글이 들어가지 않도록 할 것 — 데스크톱 폴더명을 `캡디2`에서 `SpotLess`로 변경한 이유도 이것. 팀원 로컬 환경에서도 프로젝트를 한글 경로(예: 바탕화면 폴더명에 한글 포함) 아래 두지 말 것.
+
+## 데이터셋 결정 사항
+
+- 공개 데이터셋 **MVTec AD**를 1차 데이터로 사용 (Weflo 실데이터가 제공되면 추후 도메인 적응 적용)
+- anomalib의 `MVTecAD` 데이터모듈 사용, 루트는 `./data/MVTec`로 지정 (첫 실행 시 자동 다운로드, 전체 약 5GB)
+
+```python
+from anomalib.data import MVTecAD
+datamodule = MVTecAD(root="./data/MVTec", category="wood")
+```
+
+- **카테고리 선정**: 아직 팀 최종 확정 전 — 과제의 "흠집·래핑 불량"과 개념적으로 가장 가까운 카테고리를 정성적으로 비교하는 중 (모델 비교 실험 전 단계이므로 성능 실험이 아닌 결함 정의·표면 특성 기준으로 판단)
+  - **wood** (검토 1순위, 전처리 파이프라인을 이 카테고리로 구축·검증 완료 — `src/preprocessing/augment.py`): 결함 라벨에 "scratch"가 명시돼 있어 "흠집"과 직접 매칭, 텍스처형 카테고리라 평평한 표면 질감 분석에 적합, 데이터 규모도 적당
+  - **tile** (검토 2순위): glue_strip·gray_stroke 결함이 표면 코팅/필름 들뜸과 비슷해 "래핑 불량" 대응에 적합
+  - metal_nut도 scratch 결함이 있으나 객체형(너트 형태+배경)이라 표면 텍스처 분석 목적과는 결이 달라 후순위
+  - → 팀 회의에서 최종 확정되면 이 부분 업데이트할 것
+
+## 전처리·증강 방침 ("질감 보존 증강" = 비파괴적 증강)
+
+이상 탐지는 정상 패턴만 학습하므로, 증강이 과하면 오히려 인공적인 이상 패턴을 만들 수 있음에 주의. 색조/채도처럼 실제 결함 유형(예: metal_nut의 "color" 결함)과 혼동될 수 있는 증강은 피하고, 약한 기하·밝기 증강만 사용.
+
+**중요**: anomalib 2.x에서는 Resize·Normalize를 모델의 PreProcessor가 자동으로 처리하므로, 데이터모듈에 넘기는 augmentations에는 Resize/Normalize를 넣지 않는다 (넣으면 모델 전처리와 충돌). 증강(회전·밝기 등)만 `train_augmentations`로 넘긴다.
+
+```python
+from torchvision.transforms import v2
+from anomalib.data import MVTecAD
+
+train_augmentations = v2.Compose([
+    v2.RandomRotation(degrees=5),                   # 미세 회전: ±5도만
+    v2.ColorJitter(brightness=0.1, contrast=0.1),    # 밝기·대비만 ±10%, 색조/채도는 변경 금지
+])
+
+datamodule = MVTecAD(
+    root="./data/MVTec",
+    category="wood",
+    train_augmentations=train_augmentations,
+    val_augmentations=None,   # 검증/평가는 원본 그대로
+    test_augmentations=None,
+)
+```
+
+실제 구현은 `src/preprocessing/augment.py` 참고 (get_wood_datamodule 함수).
+
+- PatchCore는 역전파 학습 없이 사전학습 백본 특징을 그대로 추출하는 방식이라 증강의 영향이 상대적으로 작음. Autoencoder·EfficientAD는 역전파 학습을 하므로 증강이 과적합 방지에 더 중요함. 세 모델 비교의 공정성을 위해 동일한 전처리 파이프라인을 공유할 것.
+
+## 프로젝트 폴더 구조 (권장)
+
+```
+SpotLess/
+├── CLAUDE.md
+├── data/
+│   └── MVTec/              # anomalib이 자동 다운로드하는 원본 데이터 (카테고리별 폴더)
+├── src/
+│   ├── preprocessing/
+│   │   └── augment.py      # 증강·전처리 함수 (정승원 담당)
+│   └── models/
+├── notebooks/
+│   └── 01_data_exploration.ipynb   # 카테고리별 샘플 비교 (문지은 담당)
+├── outputs/                 # 실험 결과, 체크포인트, 히트맵
+├── configs/                 # 모델·카테고리별 설정 파일
+└── requirements.txt
+```
+
+## 전체 일정 (4~15주차)
+
+| 주차 | 내용 |
+|---|---|
+| 4주차 | 문제 정의, 관련 연구 조사, 개발 환경 구축 (anomalib·timm) — 완료 |
+| 5주차 | 데이터셋 확보 및 전처리 파이프라인 구축 (MVTec AD, 질감 보존 증강) — 진행 중 |
+| 6~7주차 | 비지도 이상 탐지 3종(AE·PatchCore·EfficientAD) 구현 및 픽셀 히트맵 생성 |
+| 8주차 | 지도 학습 CNN(ResNet) 비교군 구현 |
+| 9주차 | 경량화 실험 — 백본 교체(WideResNet-50/ResNet-18/MobileNetV3)·coreset 축소 |
+| 10주차 | 중간 보고 — 정확도·오인식률·AUROC·추론속도·모델크기 비교 |
+| 11주차 | 사후 양자화(ONNX/OpenVINO) 및 디바이스 등급별(GPU/CPU) 성능 측정 |
+| 12주차 | 웹 대시보드 구현 (업로드→판정→히트맵, 디바이스 토글·성능 비교) |
+| 13주차 | 대시보드 고도화 및 (여유 시) 라즈베리파이 실물 배포 시연 |
+| 14주차 | 시스템 통합·테스트 (Weflo 실데이터 제공 시 도메인 적응 적용) |
+| 15주차 | 최종 발표 및 보고서 제출 |
+
+회의록(위클리 레포트)은 5주차부터 매주 일요일 자정까지 팀장이 제출.
+
+## 예상 어려움 및 해결 방안 (과제제안서 기준)
+
+1. **불량(결함) 데이터 확보의 불확실성**: Weflo 실데이터 제공 시점·규모가 불확실 → 공개 데이터셋(MVTec AD)으로 파이프라인·평가 체계를 먼저 완성하고, 실데이터 확보 시 순차적으로 도메인 적응 적용
+2. **경량화에 따른 정확도 저하 폭 예측의 어려움** → 백본 교체 → coreset 축소 → 양자화 순으로 단계적 소거법(ablation) 실험을 진행해 각 기법의 영향을 분리 분석
+3. **엣지 환경 성능 측정의 한계** (실물 라즈베리파이 없이 CPU 스레드 제한으로 근사) → 우선 CPU 단일 스레드 제한 실험으로 상대적 경향 확인, 여유 있는 13주차에 라즈베리파이 실물 배포로 교차 검증
+
+## 참고 문헌 핵심
+
+- MVTec AD: P. Bergmann et al., CVPR 2019
+- PatchCore: K. Roth et al., CVPR 2022
+- EfficientAD: K. Batzner et al., WACV 2024
+- anomalib: https://github.com/open-edge-platform/anomalib
+- timm: https://github.com/huggingface/pytorch-image-models
+- MobileNetV3: A. Howard et al., ICCV 2019
+
+## 코드 공유·결과 저장 방식
+
+- 이 폴더(`SpotLess/`)가 git 저장소 루트. `data/`·`results/`·체크포인트(`*.ckpt` 등)는 `.gitignore`로 제외 — 데이터는 첫 실행 시 자동 다운로드되고, 체크포인트가 필요하면 Google Drive 등으로 따로 공유
+- 패키지 목록은 `requirements.txt` (`pip install -r requirements.txt`)
+- 모델별 평가 지표는 `outputs/metrics/*.json`으로 자동 저장됨 (성능 비교표는 여기서 취합)
+- 학습된 PatchCore는 `python src/models/patchcore.py --ckpt <체크포인트 경로>`로 재학습 없이 평가만 할 수 있음
+
+## 작업 시 참고 사항
+
+- 코드 작성 시 위 증강 방침·폴더 구조·카테고리 결정을 기본값으로 따를 것
+- 새로운 결정 사항이 생기면 이 파일에 함께 업데이트해 팀 전체가 같은 맥락을 유지하도록 할 것

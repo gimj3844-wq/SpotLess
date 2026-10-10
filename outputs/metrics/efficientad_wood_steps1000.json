@@ -1,0 +1,15 @@
+{
+  "model": "EfficientAd",
+  "model_size": "small",
+  "category": "wood",
+  "max_steps": 1000,
+  "accelerator": "mps",
+  "checkpoint": "results/EfficientAd/MVTecAD/wood/v1/weights/lightning/model.ckpt",
+  "note": "이전 세션 실행 로그(/private/tmp/spotless_efficientad_run.log)에서 옮겨 적음",
+  "metrics": {
+    "image_AUROC": 0.985964834690094,
+    "image_F1Score": 0.9090909361839294,
+    "pixel_AUROC": 0.7781516909599304,
+    "pixel_F1Score": 0.4305175542831421
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "model": "Patchcore",
+  "backbone": "wide_resnet50_2",
+  "coreset_sampling_ratio": 0.1,
+  "category": "wood",
+  "accelerator": "mps",
+  "checkpoint": "results/Patchcore/MVTecAD/wood/v1/weights/lightning/model.ckpt",
+  "metrics": {
+    "image_AUROC": 0.9850876927375793,
+    "image_F1Score": 0.9579831957817078,
+    "pixel_AUROC": 0.9313557147979736,
+    "pixel_F1Score": 0.4669054448604584
+  }
+}
