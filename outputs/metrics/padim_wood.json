@@ -1,0 +1,16 @@
+{
+  "model": "Padim",
+  "backbone": "resnet18",
+  "category": "wood",
+  "accelerator": "mps",
+  "checkpoint": null,
+  "fit_seconds": 68.1,
+  "test_seconds": 30.4,
+  "seed": 42,
+  "metrics": {
+    "image_AUROC": 0.9807018041610718,
+    "image_F1Score": 0.9586777091026306,
+    "pixel_AUROC": 0.9145066738128662,
+    "pixel_F1Score": 0.4015964865684509
+  }
+}

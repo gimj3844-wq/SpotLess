@@ -1,0 +1,16 @@
+{
+  "model": "Patchcore",
+  "source_category": "wood",
+  "target_category": "tile",
+  "checkpoint": "results/Patchcore/MVTecAD/wood/v1/weights/lightning/model.ckpt",
+  "threshold_source": "wood",
+  "accelerator": "mps",
+  "test_seconds": 59.7,
+  "seed": 42,
+  "metrics": {
+    "image_AUROC": 0.7965368032455444,
+    "image_F1Score": 0.8358209133148193,
+    "pixel_AUROC": 0.695033609867096,
+    "pixel_F1Score": 0.13832175731658936
+  }
+}

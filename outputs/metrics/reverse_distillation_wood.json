@@ -1,0 +1,17 @@
+{
+  "model": "ReverseDistillation",
+  "backbone": "wide_resnet50_2",
+  "category": "wood",
+  "max_epochs": 20,
+  "accelerator": "mps",
+  "checkpoint": null,
+  "fit_seconds": 2806.3,
+  "test_seconds": 45.0,
+  "seed": 42,
+  "metrics": {
+    "image_AUROC": 0.8605263233184814,
+    "image_F1Score": 0.9016393423080444,
+    "pixel_AUROC": 0.8737085461616516,
+    "pixel_F1Score": 0.37452343106269836
+  }
+}

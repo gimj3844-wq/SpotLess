@@ -1,0 +1,16 @@
+{
+  "model": "Fastflow",
+  "source_category": "wood",
+  "target_category": "tile",
+  "checkpoint": "results/Fastflow/MVTecAD/wood/latest/weights/lightning/model.ckpt",
+  "threshold_source": "wood",
+  "accelerator": "mps",
+  "test_seconds": 35.9,
+  "seed": 42,
+  "metrics": {
+    "image_AUROC": 0.49891772866249084,
+    "image_F1Score": 0.8358209133148193,
+    "pixel_AUROC": 0.4124740958213806,
+    "pixel_F1Score": 0.13200026750564575
+  }
+}

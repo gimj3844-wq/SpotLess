@@ -137,6 +137,16 @@ SpotLess/
 - 모델별 평가 지표는 `outputs/metrics/*.json`으로 자동 저장됨 (성능 비교표는 여기서 취합)
 - 학습된 PatchCore는 `python src/models/patchcore.py --ckpt <체크포인트 경로>`로 재학습 없이 평가만 할 수 있음
 
+## 모델 비교 확장 (교수님 중간 피드백, 10/15)
+
+- 비지도 모델에 PaDiM·WinCLIP·FastFlow·Reverse Distillation 추가 (`src/models/<모델>.py`, anomalib 클래스 그대로 사용). 공통 유틸은 `src/models/common.py` (시드 42 고정, 지표 저장)
+- PaDiM은 ResNet-18 백본 (WideResNet-50은 위치별 공분산이 수 GB라 MacBook에서 불가)
+- WinCLIP은 `open-clip-torch` 필요 (requirements.txt에 추가), 제로샷이라 학습 없음
+- FastFlow·RD는 anomalib에 에폭 상한이 없어 `--max-epochs` 필수. MPS 실측 FastFlow 약 32초/에폭, RD 약 100초/에폭
+- 전이 검증: `src/evaluation/transfer.py` (wood 체크포인트 그대로 다른 카테고리 평가, 임계값도 wood 기준) → `outputs/metrics/<모델>_transfer_<카테고리>.json`
+- 경량화 확장 스켈레톤: `src/compression/pruning.py`, `src/compression/lora.py` (LoRA는 추론 경량화가 아니라 학습·적응 비용 경량화)
+- **주의**: anomalib MVTecAD 기본값은 검증셋 = 테스트셋(`val_split_mode=SAME_AS_TEST`). 모든 모델의 F1 임계값이 테스트셋으로 정해지므로 F1은 낙관적인 값이고, 검증 지표로 조기 종료를 하면 테스트 누수가 됨
+
 ## 작업 시 참고 사항
 
 - 코드 작성 시 위 증강 방침·폴더 구조·카테고리 결정을 기본값으로 따를 것

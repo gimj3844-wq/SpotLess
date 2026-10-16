@@ -1,0 +1,17 @@
+{
+  "model": "Fastflow",
+  "backbone": "resnet18",
+  "category": "wood",
+  "max_epochs": 50,
+  "accelerator": "mps",
+  "checkpoint": null,
+  "fit_seconds": 1625.7,
+  "test_seconds": 32.2,
+  "seed": 42,
+  "metrics": {
+    "image_AUROC": 0.9964911937713623,
+    "image_F1Score": 0.9830508232116699,
+    "pixel_AUROC": 0.9569463729858398,
+    "pixel_F1Score": 0.5872554183006287
+  }
+}

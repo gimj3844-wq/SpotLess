@@ -1,0 +1,16 @@
+{
+  "model": "ReverseDistillation",
+  "source_category": "wood",
+  "target_category": "tile",
+  "checkpoint": "results/ReverseDistillation/MVTecAD/wood/latest/weights/lightning/model.ckpt",
+  "threshold_source": "wood",
+  "accelerator": "mps",
+  "test_seconds": 42.0,
+  "seed": 42,
+  "metrics": {
+    "image_AUROC": 0.8354978561401367,
+    "image_F1Score": 0.8358209133148193,
+    "pixel_AUROC": 0.6930687427520752,
+    "pixel_F1Score": 0.13440053164958954
+  }
+}

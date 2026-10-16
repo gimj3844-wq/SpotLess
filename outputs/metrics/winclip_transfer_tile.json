@@ -1,0 +1,16 @@
+{
+  "model": "WinClip",
+  "source_category": "wood",
+  "target_category": "tile",
+  "checkpoint": "results/WinClip/MVTecAD/wood/v0/weights/lightning/model.ckpt",
+  "threshold_source": "wood",
+  "accelerator": "mps",
+  "test_seconds": 151.1,
+  "seed": 42,
+  "metrics": {
+    "image_AUROC": 1.0,
+    "image_F1Score": 0.8358209133148193,
+    "pixel_AUROC": 0.7688562870025635,
+    "pixel_F1Score": 0.19799114763736725
+  }
+}

@@ -1,0 +1,16 @@
+{
+  "model": "WinClip",
+  "k_shot": 0,
+  "class_name": "wood",
+  "category": "wood",
+  "accelerator": "mps",
+  "fit_seconds": 113.2,
+  "test_seconds": 237.2,
+  "seed": 42,
+  "metrics": {
+    "image_AUROC": 0.9763157963752747,
+    "image_F1Score": 0.9440000057220459,
+    "pixel_AUROC": 0.8510288000106812,
+    "pixel_F1Score": 0.35402166843414307
+  }
+}

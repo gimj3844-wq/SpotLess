@@ -1,0 +1,16 @@
+{
+  "model": "Padim",
+  "source_category": "wood",
+  "target_category": "tile",
+  "checkpoint": "results/Padim/MVTecAD/wood/v0/weights/lightning/model.ckpt",
+  "threshold_source": "wood",
+  "accelerator": "mps",
+  "test_seconds": 34.0,
+  "seed": 42,
+  "metrics": {
+    "image_AUROC": 0.47041845321655273,
+    "image_F1Score": 0.8358209133148193,
+    "pixel_AUROC": 0.3610495328903198,
+    "pixel_F1Score": 0.13040031492710114
+  }
+}

@@ -58,9 +58,20 @@ def get_wood_datamodule(
 
     첫 실행 시 MVTec AD 전체(~5GB)를 root 아래에 자동으로 다운로드한다.
     """
+    return get_datamodule(CATEGORY, root, train_batch_size, eval_batch_size, num_workers)
+
+
+def get_datamodule(
+    category: str,
+    root: Path = DATA_ROOT,
+    train_batch_size: int = 32,
+    eval_batch_size: int = 32,
+    num_workers: int = 4,
+) -> MVTecAD:
+    """임의의 MVTec AD 카테고리용 데이터모듈 (전이 검증용). 증강 방침은 wood와 동일."""
     datamodule = MVTecAD(
         root=str(root),
-        category=CATEGORY,
+        category=category,
         train_batch_size=train_batch_size,
         eval_batch_size=eval_batch_size,
         num_workers=num_workers,
