@@ -124,6 +124,16 @@ def seconds_label(value) -> str:
     return f"{seconds:.1f}초"
 
 
+def find_padim_image_roots() -> list[Path]:
+    results_root = PROJECT_ROOT / "results"
+    local_runs = sorted(
+        results_root.glob("padim_cpu_trial_*/Padim/MVTecAD/wood/v*/images"),
+        key=lambda path: path.stat().st_mtime,
+        reverse=True,
+    )
+    asset_root = PROJECT_ROOT / "web" / "assets" / "padim" / "wood"
+    return [*local_runs, asset_root]
+
 def render_model_comparison() -> None:
     st.subheader("6종 모델 성능 비교")
     st.caption("평가 결과와 예측 시각화를 바탕으로 모델별 성능을 살펴봅니다.")
@@ -196,7 +206,7 @@ def render_model_comparison() -> None:
         )
 
     st.markdown("#### 결함 이미지 결과 비교")
-    st.caption("6종 모델의 평가 점수와 별도로, 현재 결함 예측 이미지는 PatchCore와 EfficientAD 결과만 제공됩니다.")
+    st.caption("PatchCore, EfficientAD와 이번에 실행한 PaDiM의 결함 예측 이미지를 비교합니다.")
     if PATCHCORE_RESULTS.exists() and EFFICIENTAD_RESULTS.exists():
         available_defects = sorted(
             folder.name
@@ -220,6 +230,15 @@ def render_model_comparison() -> None:
                     st.markdown("##### EfficientAD · 1,000 steps")
                     st.image(str(efficient_dir / sample_name), use_container_width=True)
                 st.caption("각 결과 이미지는 원본, 정답 마스크, 이상 히트맵, 예측 마스크 순서입니다.")
+                padim_roots = find_padim_image_roots()
+                padim_image = next(
+                    (root / defect / sample_name for root in padim_roots if (root / defect / sample_name).exists()),
+                    None,
+                )
+                if padim_image:
+                    st.markdown("##### PaDiM")
+                    st.image(str(padim_image), use_container_width=True)
+                    st.caption("이번에 CPU로 실행한 PaDiM 결과입니다.")
             else:
                 st.warning("두 모델 결과 폴더에서 공통 샘플 이미지를 찾지 못했습니다.")
         else:
