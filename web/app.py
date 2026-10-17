@@ -126,7 +126,7 @@ def seconds_label(value) -> str:
 
 def render_model_comparison() -> None:
     st.subheader("6종 모델 성능 비교")
-    st.caption("GitHub 저장소의 outputs/metrics 결과 파일을 불러옵니다.")
+    st.caption("평가 결과와 예측 시각화를 바탕으로 모델별 성능을 살펴봅니다.")
 
     wood_rows = [row for row in read_metric_files() if row["metrics"]]
     if not wood_rows:
@@ -134,7 +134,7 @@ def render_model_comparison() -> None:
         return
 
     st.markdown("#### wood 카테고리 평가")
-    st.caption("MVTec AD wood 테스트 이미지 기준 · 팀원 공유 결과 · 실행 환경과 학습 설정은 모델별로 다릅니다.")
+    st.caption("MVTec AD wood 테스트 이미지 기준 · 모델별 학습 설정과 실행 환경은 다릅니다.")
 
     best_cols = st.columns(4)
     for col, metric_name in zip(best_cols, METRIC_LABELS):
@@ -175,7 +175,7 @@ def render_model_comparison() -> None:
         st.dataframe(setup_df.set_index("모델"), use_container_width=True)
 
     st.info(
-        "여섯 모델의 평가 수치는 팀원이 저장소에 공유한 결과입니다. "
+        "표의 수치는 현재 저장된 평가 결과입니다. "
         "특히 EfficientAD는 1,000스텝 결과이며, 모델마다 학습 설정과 실행 장치가 달라 "
         "완전히 동일한 조건의 비교는 아닙니다."
     )
@@ -191,12 +191,12 @@ def render_model_comparison() -> None:
             transfer_table.append(entry)
         st.dataframe(pd.DataFrame(transfer_table).set_index("모델").style.format("{:.4f}"), use_container_width=True)
         st.warning(
-            "보고서에는 wood 기준 임계값을 적용했을 때 tile 테스트 이미지가 모두 결함으로 판정된 것으로 정리되어 있어요. "
+            "wood에서 설정한 임계값을 tile 테스트 이미지에 적용했을 때 모두 결함으로 분류됐습니다. "
             "전이 점수는 모델 자체 성능과 함께 임계값·표면 차이의 영향도 고려해서 봐야 합니다."
         )
 
     st.markdown("#### 결함 이미지 결과 비교")
-    st.caption("현재 공유된 예측 시각화는 PatchCore와 EfficientAD 결과입니다.")
+    st.caption("현재 확인 가능한 결함 예측 시각화는 PatchCore와 EfficientAD입니다.")
     if PATCHCORE_RESULTS.exists() and EFFICIENTAD_RESULTS.exists():
         available_defects = sorted(
             folder.name
@@ -225,7 +225,7 @@ def render_model_comparison() -> None:
         else:
             st.warning("두 모델의 공통 결함 폴더를 찾지 못했어요.")
     else:
-        st.warning("공유 예측 이미지 경로를 찾지 못했어요. 필요하면 앱 상단의 경로 설정을 맞춰주세요.")
+        st.warning("결함 예측 시각화 자료를 찾을 수 없습니다. 결과 파일 경로를 확인해주세요.")
 
 
 MODEL_DETAILS = {
@@ -279,7 +279,7 @@ def render_model_guide() -> None:
     transfer_rows = [row for row in read_metric_files(transfer=True) if row["metrics"]]
 
     st.subheader("모델 원리와 실험 해석")
-    st.caption("팀원이 공유한 6종 모델 실험을 원리, 결과, 적용 관점에서 정리했어요.")
+    st.caption("6종 모델의 작동 원리와 실험 결과를 적용 관점에서 살펴봅니다.")
 
     overview = st.columns(4)
     overview[0].metric("비교 모델", str(len(wood_rows)))
@@ -350,7 +350,7 @@ def render_model_guide() -> None:
     st.warning(
         "모델별 백본과 학습량이 달라 점수를 완전히 같은 조건의 비교로 볼 수는 없어요. "
         "EfficientAD는 1,000/70,000스텝, FastFlow는 50/500에폭, Reverse Distillation은 20/200에폭으로 단축 실행했어요. "
-        "팀원 보고서에서는 검증과 테스트 데이터가 분리되지 않은 설정 때문에 F1 절댓값이 낙관적일 수 있다고 안내하고 있어요."
+        "검증용 데이터와 테스트용 데이터가 분리되지 않은 평가 설정에서는 F1 점수가 실제보다 높게 계산됐을 가능성이 있습니다."
     )
 
     sample_path = PROJECT_ROOT / "outputs" / "data_exploration" / "wood_samples.png"
@@ -382,7 +382,7 @@ st.markdown(
 
 st.markdown("**SPOTLESS  /  VISUAL INSPECTION**")
 st.title("표면 결함 검사")
-st.caption("MVTec 샘플을 확인하고 팀원이 공유한 모델 결과를 비교해보세요.")
+st.caption("MVTec 샘플과 표면 결함 탐지 모델의 평가 결과를 확인해보세요.")
 
 with st.sidebar:
     st.markdown("### 화면 선택")
