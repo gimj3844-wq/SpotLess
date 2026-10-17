@@ -134,6 +134,16 @@ def find_padim_image_roots() -> list[Path]:
     asset_root = PROJECT_ROOT / "web" / "assets" / "padim" / "wood"
     return [*local_runs, asset_root]
 
+def find_fastflow_image_roots() -> list[Path]:
+    results_root = PROJECT_ROOT / "results"
+    local_runs = sorted(
+        results_root.glob("fastflow_cpu_trial_*/Fastflow/MVTecAD/wood/v*/images"),
+        key=lambda path: path.stat().st_mtime,
+        reverse=True,
+    )
+    asset_root = PROJECT_ROOT / "web" / "assets" / "fastflow" / "wood"
+    return [*local_runs, asset_root]
+
 def render_model_comparison() -> None:
     st.subheader("6종 모델 성능 비교")
     st.caption("평가 결과와 예측 시각화를 바탕으로 모델별 성능을 살펴봅니다.")
@@ -206,7 +216,7 @@ def render_model_comparison() -> None:
         )
 
     st.markdown("#### 결함 이미지 결과 비교")
-    st.caption("PatchCore, EfficientAD와 이번에 실행한 PaDiM의 결함 예측 이미지를 비교합니다.")
+    st.caption("PatchCore, EfficientAD, PaDiM과 FastFlow 예비 실행 결과를 비교합니다.")
     if PATCHCORE_RESULTS.exists() and EFFICIENTAD_RESULTS.exists():
         available_defects = sorted(
             folder.name
@@ -239,6 +249,15 @@ def render_model_comparison() -> None:
                     st.markdown("##### PaDiM")
                     st.image(str(padim_image), use_container_width=True)
                     st.caption("이번에 CPU로 실행한 PaDiM 결과입니다.")
+                fastflow_roots = find_fastflow_image_roots()
+                fastflow_image = next(
+                    (root / defect / sample_name for root in fastflow_roots if (root / defect / sample_name).exists()),
+                    None,
+                )
+                if fastflow_image:
+                    st.markdown("##### FastFlow · 1에폭 예비 실행")
+                    st.image(str(fastflow_image), use_container_width=True)
+                    st.caption("1에폭 예비 시각화입니다. 성능표의 50에폭 FastFlow 수치와 다른 실행 결과입니다.")
             else:
                 st.warning("두 모델 결과 폴더에서 공통 샘플 이미지를 찾지 못했습니다.")
         else:
