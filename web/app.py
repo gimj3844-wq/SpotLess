@@ -228,6 +228,142 @@ def render_model_comparison() -> None:
         st.warning("공유 예측 이미지 경로를 찾지 못했어요. 필요하면 앱 상단의 경로 설정을 맞춰주세요.")
 
 
+MODEL_DETAILS = {
+    "PatchCore": {
+        "family": "특징 저장형 · CVPR 2022",
+        "principle": "정상 이미지를 작은 패치로 나눠 특징을 저장하고, 테스트 패치가 가장 가까운 정상 패치와 얼마나 다른지 계산해요.",
+        "analogy": "정상 표면 조각 사진첩에서 낯선 무늬를 찾는 방식",
+        "strength": "학습 부담이 작고 wood 성능과 tile 전이 성능이 모두 상위권이에요.",
+        "caution": "저장하는 특징 수가 늘면 메모리와 검색 시간이 커질 수 있어요.",
+    },
+    "PaDiM": {
+        "family": "특징 분포형 · ICPR 2021",
+        "principle": "이미지 위치별로 정상 특징의 평균과 분산을 저장하고, 새 특징이 정상 분포에서 얼마나 벗어났는지 계산해요.",
+        "analogy": "각 위치에 대해 ‘보통 이 정도 무늬’라는 기준표와 비교하는 방식",
+        "strength": "구조가 단순하고 이번 실험에서는 학습 시간이 약 1분으로 짧았어요.",
+        "caution": "물체 위치나 표면이 바뀌면 기존 위치별 기준이 맞지 않을 수 있어요.",
+    },
+    "EfficientAD": {
+        "family": "지식 증류형 · WACV 2024",
+        "principle": "정상 데이터에서 학생 모델이 선생 모델을 따라 배우고, 따라가지 못한 부분을 이상으로 찾아요. 전체 구조 이상을 위한 오토인코더도 사용해요.",
+        "analogy": "정상 답안을 배운 학생이 낯선 부분에서 틀리는 지점을 찾는 방식",
+        "strength": "작고 빠른 추론을 목표로 설계된 모델이에요.",
+        "caution": "이번 결과는 논문 기준 70,000스텝 중 1,000스텝만 학습한 예비 결과예요.",
+    },
+    "FastFlow": {
+        "family": "확률 분포형 · 2021",
+        "principle": "정상 특징이 높은 확률로 나타나는 분포를 학습하고, 확률이 낮은 특징을 결함으로 판단해요.",
+        "analogy": "자주 보던 무늬는 익숙한 값, 처음 보는 무늬는 드문 값으로 계산하는 방식",
+        "strength": "wood에서 네 평가 지표 모두 가장 높은 점수를 기록했어요.",
+        "caution": "이번엔 500에폭 중 50에폭만 학습했고, wood에서 tile로 옮겼을 때 성능이 크게 낮아졌어요.",
+    },
+    "Reverse Distillation": {
+        "family": "지식 증류형 · CVPR 2022",
+        "principle": "선생 모델이 뽑은 특징을 학생 모델이 복원하도록 학습하고, 복원 오차가 큰 부분을 결함으로 찾아요.",
+        "analogy": "정상 무늬만 배운 학생이 요약 정보만 보고 원본을 다시 그리게 하는 방식",
+        "strength": "이번 wood→tile 검증에서 FastFlow와 PaDiM보다 상대적으로 높은 Image AUROC를 보였어요.",
+        "caution": "이번에는 200에폭 중 20에폭만 학습해 최종 성능으로 판단하기 어려워요.",
+    },
+    "WinCLIP": {
+        "family": "언어·이미지형 · CVPR 2023",
+        "principle": "이미지 조각과 ‘정상 표면’, ‘손상된 표면’ 같은 문장의 유사도를 비교해요. 이번 설정은 정상 학습 이미지 없이 사용하는 zero-shot이에요.",
+        "analogy": "사진을 보고 ‘정상’과 ‘결함’ 설명 중 어느 쪽에 더 가까운지 비교하는 방식",
+        "strength": "학습 이미지가 없는 상태에서도 새 표면에 적용할 출발점이 될 수 있어요.",
+        "caution": "평가 시간이 비교적 길었고, 픽셀 단위 위치 정확도는 다른 모델보다 낮았어요.",
+    },
+}
+
+
+def render_model_guide() -> None:
+    wood_rows = [row for row in read_metric_files() if row["metrics"]]
+    transfer_rows = [row for row in read_metric_files(transfer=True) if row["metrics"]]
+
+    st.subheader("모델 원리와 실험 해석")
+    st.caption("팀원이 공유한 6종 모델 실험을 원리, 결과, 적용 관점에서 정리했어요.")
+
+    overview = st.columns(4)
+    overview[0].metric("비교 모델", str(len(wood_rows)))
+    overview[1].metric("wood 테스트", "79장")
+    overview[2].metric("tile 전이 테스트", "117장")
+    overview[3].metric("평가 지표", "4개")
+
+    st.markdown("#### 모델은 결함을 어떻게 찾을까요?")
+    groups = [
+        ("특징 저장·분포형", ["PatchCore", "PaDiM"]),
+        ("지식 증류형", ["EfficientAD", "Reverse Distillation"]),
+        ("확률 분포형", ["FastFlow"]),
+        ("언어·이미지형", ["WinCLIP"]),
+    ]
+    tabs = st.tabs([group[0] for group in groups])
+    rows_by_name = {row["모델"]: row for row in wood_rows}
+    for tab, (family_name, model_names) in zip(tabs, groups):
+        with tab:
+            cols = st.columns(2)
+            for index, model_name in enumerate(model_names):
+                detail = MODEL_DETAILS[model_name]
+                row = rows_by_name.get(model_name)
+                with cols[index % 2]:
+                    st.markdown(
+                        f"<div style='background:#142238;border:1px solid #263a55;border-radius:14px;padding:16px;margin:4px 0 12px'>"
+                        f"<div style='color:#7dbbff;font-size:0.85rem'>{detail['family']}</div>"
+                        f"<div style='font-size:1.25rem;font-weight:700;margin-top:4px'>{model_name}</div></div>",
+                        unsafe_allow_html=True,
+                    )
+                    st.write(detail["principle"])
+                    st.caption(f"비유: {detail['analogy']}")
+                    if row:
+                        metrics = row["metrics"]
+                        st.caption(
+                            f"wood 점수 · Image AUROC {float(metrics.get('image_AUROC', 0)):.3f} · "
+                            f"Pixel AUROC {float(metrics.get('pixel_AUROC', 0)):.3f}"
+                        )
+                    st.markdown(f"**강점** · {detail['strength']}")
+                    st.markdown(f"**주의점** · {detail['caution']}")
+
+    st.markdown("#### 이번 결과에서 읽을 수 있는 점")
+    fastflow = rows_by_name.get("FastFlow")
+    patchcore = rows_by_name.get("PatchCore")
+    winclip_transfer = next((row for row in transfer_rows if row["모델"] == "WinCLIP"), None)
+    rd_transfer = next((row for row in transfer_rows if row["모델"] == "Reverse Distillation"), None)
+    insight_cols = st.columns(3)
+    if fastflow:
+        m = fastflow["metrics"]
+        insight_cols[0].metric("wood 최고 점수 · FastFlow", f"Pixel AUROC {float(m.get('pixel_AUROC', 0)):.3f}")
+        insight_cols[0].write("50에폭의 단축 학습 결과지만, 현재 wood 평가에서는 네 지표 모두 가장 높아요.")
+    if patchcore:
+        m = patchcore["metrics"]
+        insight_cols[1].metric("균형형 후보 · PatchCore", f"Image AUROC {float(m.get('image_AUROC', 0)):.3f}")
+        insight_cols[1].write("wood 성능이 높고 전이 결과도 비교적 유지돼 메인 모델 후보로 살펴볼 만해요.")
+    if winclip_transfer:
+        score = float(winclip_transfer["metrics"].get("image_AUROC", 0))
+        rd_score = float(rd_transfer["metrics"].get("image_AUROC", 0)) if rd_transfer else 0
+        insight_cols[2].metric("새 표면 전이 · WinCLIP", f"Image AUROC {score:.3f}")
+        insight_cols[2].write(f"wood로 학습한 모델 중 tile 전이에서 높은 점수를 보였어요. Reverse Distillation은 {rd_score:.3f}이에요.")
+
+    st.markdown("#### 목적에 따라 보는 모델")
+    guide_cols = st.columns(3)
+    guide_cols[0].markdown("**wood 정확도 우선**\n\nFastFlow가 현재 최고 점수예요. 다만 50/500에폭 결과라 추가 학습 후에도 같은 순위인지는 확인이 필요해요.")
+    guide_cols[1].markdown("**정확도와 적용 비용의 균형**\n\nPatchCore는 wood와 tile 전이에서 모두 상위권이고, 별도 역전파 학습 없이 정상 특징을 기준으로 사용할 수 있어요.")
+    guide_cols[2].markdown("**새 표면·데이터가 적은 상황**\n\nWinCLIP은 zero-shot 결과가 있어 후보가 될 수 있지만, 이번 평가에서는 추론 시간이 길고 픽셀 위치 점수가 낮았어요.")
+
+    st.markdown("#### 결과를 해석할 때 참고할 점")
+    st.warning(
+        "모델별 백본과 학습량이 달라 점수를 완전히 같은 조건의 비교로 볼 수는 없어요. "
+        "EfficientAD는 1,000/70,000스텝, FastFlow는 50/500에폭, Reverse Distillation은 20/200에폭으로 단축 실행했어요. "
+        "팀원 보고서에서는 검증과 테스트 데이터가 분리되지 않은 설정 때문에 F1 절댓값이 낙관적일 수 있다고 안내하고 있어요."
+    )
+
+    sample_path = PROJECT_ROOT / "outputs" / "data_exploration" / "wood_samples.png"
+    augment_path = PROJECT_ROOT / "outputs" / "data_exploration" / "wood_augmentation_preview.png"
+    if sample_path.exists() or augment_path.exists():
+        st.markdown("#### 실험에 사용한 wood 데이터 미리보기")
+        image_cols = st.columns(2)
+        if sample_path.exists():
+            image_cols[0].image(str(sample_path), caption="정상·결함 샘플", use_container_width=True)
+        if augment_path.exists():
+            image_cols[1].image(str(augment_path), caption="학습 데이터 증강 예시", use_container_width=True)
+
+
 st.set_page_config(page_title="SpotLess", page_icon="🔍", layout="wide")
 st.markdown(
     """
@@ -250,10 +386,12 @@ st.caption("MVTec 샘플을 확인하고 팀원이 공유한 모델 결과를 �
 
 with st.sidebar:
     st.markdown("### 화면 선택")
-    page = st.radio("", ["샘플 확인", "모델 결과 비교"], label_visibility="collapsed")
+    page = st.radio("", ["샘플 확인", "모델 결과 비교", "모델 원리·실험 분석"], label_visibility="collapsed")
 
 if page == "모델 결과 비교":
     render_model_comparison()
+elif page == "모델 원리·실험 분석":
+    render_model_guide()
 else:
     with st.sidebar:
         st.markdown("### 검사 설정")
@@ -292,7 +430,6 @@ else:
                     st.info("이 이미지의 정답 마스크를 찾지 못했어요.")
     else:
         st.markdown(f"#### 직접 업로드 · {model}")
-        uploaded_image = st.session_state.get("uploaded_image")
         if uploaded_image:
             left, right = st.columns(2)
             with left:

@@ -9,6 +9,9 @@ python -m pip install -r web/requirements.txt
 python -m streamlit run web/app.py
 ```
 
-The **모델 결과 비교** page reads the wood benchmark and wood-to-tile transfer metrics from `outputs/metrics/*.json`. It shows the six wood model results and the available transfer results. The sample page displays MVTec images and ground-truth masks; actual inference for newly uploaded images is not connected yet.
+The app has three views:
+- **샘플 확인**: Browse MVTec examples and ground-truth masks, or preview an uploaded image. Upload inference is not connected yet.
+- **모델 결과 비교**: Read the six wood benchmark results and available wood-to-tile transfer results from `outputs/metrics/*.json`.
+- **모델 원리·실험 분석**: Review model families, how each method works, observed results, selection considerations, and limitations.
 
 The sample page and prediction-image comparison use local data folders. Set `SPOTLESS_DATA_ROOT`, `SPOTLESS_PATCHCORE_RESULTS`, and `SPOTLESS_EFFICIENTAD_RESULTS` if those folders are in different locations.
