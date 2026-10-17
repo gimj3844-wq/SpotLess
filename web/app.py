@@ -200,21 +200,6 @@ def render_model_comparison() -> None:
         "완전히 동일한 조건의 비교는 아닙니다."
     )
 
-    transfer_rows = [row for row in read_metric_files(transfer=True) if row["metrics"]]
-    if transfer_rows:
-        st.markdown("#### wood로 학습한 모델의 tile 전이 결과")
-        st.caption("wood 학습 결과와 임계값을 tile 테스트에 적용한 저장소 결과입니다.")
-        transfer_table = []
-        for row in transfer_rows:
-            entry = {"모델": row["모델"]}
-            entry.update({METRIC_LABELS[key]: float(row["metrics"].get(key, 0)) for key in METRIC_LABELS})
-            transfer_table.append(entry)
-        st.dataframe(pd.DataFrame(transfer_table).set_index("모델").style.format("{:.4f}"), use_container_width=True)
-        st.warning(
-            "wood에서 설정한 임계값을 tile 테스트 이미지에 적용했을 때 모두 결함으로 분류됐습니다. "
-            "전이 점수는 모델 자체 성능과 함께 임계값·표면 차이의 영향도 고려해서 봐야 합니다."
-        )
-
     st.markdown("#### 결함 이미지 결과 비교")
     st.caption("PatchCore, EfficientAD, PaDiM과 FastFlow 예비 실행 결과를 비교합니다.")
     if PATCHCORE_RESULTS.exists() and EFFICIENTAD_RESULTS.exists():
@@ -277,7 +262,7 @@ MODEL_DETAILS = {
         "family": "특징 저장형 · CVPR 2022",
         "principle": "정상 이미지를 작은 패치로 나눠 특징을 저장하고, 테스트 패치가 가장 가까운 정상 패치와 얼마나 다른지 계산합니다.",
         "analogy": "정상 표면 조각 사진첩에서 낯선 무늬를 찾는 방식",
-        "strength": "학습 부담이 작고 wood 성능과 tile 전이 성능이 모두 상위권입니다.",
+        "strength": "학습 부담이 작고 wood 평가 점수가 높아 비교 기준으로 활용하기 좋습니다.",
         "caution": "저장하는 특징 수가 늘면 메모리와 검색 시간이 커질 수 있습니다.",
     },
     "PaDiM": {
@@ -299,13 +284,13 @@ MODEL_DETAILS = {
         "principle": "정상 특징이 높은 확률로 나타나는 분포를 학습하고, 확률이 낮은 특징을 결함으로 판단합니다.",
         "analogy": "자주 보던 무늬는 익숙한 값, 처음 보는 무늬는 드문 값으로 계산하는 방식",
         "strength": "wood에서 네 평가 지표 모두 가장 높은 점수를 기록했습니다.",
-        "caution": "이번엔 500에폭 중 50에폭만 학습했고, wood에서 tile로 옮겼을 때 성능이 크게 낮아졌습니다.",
+        "caution": "이번엔 500에폭 중 50에폭만 학습해, 학습량을 늘렸을 때의 성능을 추가로 확인해야 합니다.",
     },
     "Reverse Distillation": {
         "family": "지식 증류형 · CVPR 2022",
         "principle": "선생 모델이 뽑은 특징을 학생 모델이 복원하도록 학습하고, 복원 오차가 큰 부분을 결함으로 찾습니다.",
         "analogy": "정상 무늬만 배운 학생이 요약 정보만 보고 원본을 다시 그리게 하는 방식",
-        "strength": "이번 wood→tile 검증에서 FastFlow와 PaDiM보다 상대적으로 높은 Image AUROC를 보였습니다.",
+        "strength": "정상 특징을 복원해 이미지 점수와 결함 위치를 함께 비교할 수 있습니다.",
         "caution": "이번에는 200에폭 중 20에폭만 학습해 최종 성능으로 판단하기 어렵습니다.",
     },
     "WinCLIP": {
@@ -328,7 +313,7 @@ def render_model_guide() -> None:
     overview = st.columns(4)
     overview[0].metric("비교 모델", str(len(wood_rows)))
     overview[1].metric("wood 테스트", "79장")
-    overview[2].metric("tile 전이 테스트", "117장")
+    overview[2].metric("연구용 tile 전이 자료", "117장")
     overview[3].metric("평가 지표", "4개")
 
     st.markdown("#### 모델은 결함을 어떻게 찾을까요?")
@@ -364,30 +349,37 @@ def render_model_guide() -> None:
                     st.markdown(f"**강점** · {detail['strength']}")
                     st.markdown(f"**주의점** · {detail['caution']}")
 
-    st.markdown("#### 이번 결과에서 읽을 수 있는 점")
+    with st.expander("연구 참고: wood 학습 모델의 tile 전이 실험", expanded=False):
+        st.caption("일반 검사 결과가 아니라, wood로 학습한 모델을 다른 표면인 tile에 적용해 보는 연구용 비교입니다.")
+        if transfer_rows:
+            transfer_table = []
+            for row in transfer_rows:
+                entry = {"모델": row["모델"]}
+                entry.update({METRIC_LABELS[key]: float(row["metrics"].get(key, 0)) for key in METRIC_LABELS})
+                transfer_table.append(entry)
+            st.dataframe(pd.DataFrame(transfer_table).set_index("모델").style.format("{:.4f}"), use_container_width=True)
+            st.warning(
+                "wood에서 설정한 임계값을 tile 테스트 이미지에 적용한 결과입니다. "
+                "표면 차이와 임계값의 영향을 함께 고려해야 하며, 실제 tile 검사 성능을 의미하지는 않습니다."
+            )
+        else:
+            st.info("현재 저장된 tile 전이 결과가 없습니다.")
+    st.markdown("#### 이번 wood 결과에서 읽을 수 있는 점")
     fastflow = rows_by_name.get("FastFlow")
     patchcore = rows_by_name.get("PatchCore")
-    winclip_transfer = next((row for row in transfer_rows if row["모델"] == "WinCLIP"), None)
-    rd_transfer = next((row for row in transfer_rows if row["모델"] == "Reverse Distillation"), None)
-    insight_cols = st.columns(3)
+    insight_cols = st.columns(2)
     if fastflow:
-        m = fastflow["metrics"]
-        insight_cols[0].metric("wood 최고 점수 · FastFlow", f"Pixel AUROC {float(m.get('pixel_AUROC', 0)):.3f}")
-        insight_cols[0].write("50에폭의 단축 학습 결과지만, 현재 wood 평가에서는 네 지표 모두 가장 높습니다.")
+        metrics = fastflow["metrics"]
+        insight_cols[0].metric("wood 최고 점수 · FastFlow", f"Pixel AUROC {float(metrics.get('pixel_AUROC', 0)):.3f}")
+        insight_cols[0].write("50에폭의 단축 학습 결과이므로, 추가 학습 후에도 같은 경향인지 확인이 필요합니다.")
     if patchcore:
-        m = patchcore["metrics"]
-        insight_cols[1].metric("균형형 후보 · PatchCore", f"Image AUROC {float(m.get('image_AUROC', 0)):.3f}")
-        insight_cols[1].write("wood 성능이 높고 전이 결과도 비교적 유지돼 메인 모델 후보로 살펴볼 만합니다.")
-    if winclip_transfer:
-        score = float(winclip_transfer["metrics"].get("image_AUROC", 0))
-        rd_score = float(rd_transfer["metrics"].get("image_AUROC", 0)) if rd_transfer else 0
-        insight_cols[2].metric("새 표면 전이 · WinCLIP", f"Image AUROC {score:.3f}")
-        insight_cols[2].write(f"wood로 학습한 모델 중 tile 전이에서 높은 점수를 보였습니다. Reverse Distillation은 {rd_score:.3f}입니다.")
-
+        metrics = patchcore["metrics"]
+        insight_cols[1].metric("wood 비교 기준 · PatchCore", f"Image AUROC {float(metrics.get('image_AUROC', 0)):.3f}")
+        insight_cols[1].write("wood 평가 점수를 다른 모델과 비교할 때 기준으로 볼 수 있습니다.")
     st.markdown("#### 목적에 따라 보는 모델")
     guide_cols = st.columns(3)
     guide_cols[0].markdown("**wood 정확도 우선**\n\nFastFlow가 현재 최고 점수입니다. 다만 50/500에폭 결과라 추가 학습 후에도 같은 순위인지는 확인이 필요합니다.")
-    guide_cols[1].markdown("**정확도와 적용 비용의 균형**\n\nPatchCore는 wood와 tile 전이에서 모두 상위권이고, 별도 역전파 학습 없이 정상 특징을 기준으로 사용할 수 있습니다.")
+    guide_cols[1].markdown("**정확도와 적용 비용의 균형**\n\nPatchCore는 wood 평가에서 높은 점수를 보였고, 별도 역전파 학습 없이 정상 특징을 기준으로 사용할 수 있습니다.")
     guide_cols[2].markdown("**새 표면·데이터가 적은 상황**\n\nWinCLIP은 zero-shot 결과가 있어 후보가 될 수 있지만, 이번 평가에서는 추론 시간이 길고 픽셀 위치 점수가 낮았습니다.")
 
     st.markdown("#### 결과를 해석할 때 참고할 점")
