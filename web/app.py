@@ -232,32 +232,38 @@ def render_model_comparison() -> None:
             sample_names = sorted(patch_names & efficient_names)
             if sample_names:
                 sample_name = st.selectbox("샘플 이미지", sample_names)
-                left, right = st.columns(2)
-                with left:
-                    st.markdown("##### PatchCore")
-                    st.image(str(patch_dir / sample_name), use_container_width=True)
-                with right:
-                    st.markdown("##### EfficientAD · 1,000 steps")
-                    st.image(str(efficient_dir / sample_name), use_container_width=True)
-                st.caption("각 결과 이미지는 원본, 정답 마스크, 이상 히트맵, 예측 마스크 순서입니다.")
                 padim_roots = find_padim_image_roots()
                 padim_image = next(
                     (root / defect / sample_name for root in padim_roots if (root / defect / sample_name).exists()),
                     None,
                 )
-                if padim_image:
-                    st.markdown("##### PaDiM")
-                    st.image(str(padim_image), use_container_width=True)
-                    st.caption("이번에 CPU로 실행한 PaDiM 결과입니다.")
                 fastflow_roots = find_fastflow_image_roots()
                 fastflow_image = next(
                     (root / defect / sample_name for root in fastflow_roots if (root / defect / sample_name).exists()),
                     None,
                 )
-                if fastflow_image:
-                    st.markdown("##### FastFlow · 1에폭 예비 실행")
-                    st.image(str(fastflow_image), use_container_width=True)
-                    st.caption("1에폭 예비 시각화입니다. 성능표의 50에폭 FastFlow 수치와 다른 실행 결과입니다.")
+                panels = [
+                    ("PatchCore", patch_dir / sample_name, None),
+                    ("EfficientAD · 1,000 steps", efficient_dir / sample_name, None),
+                    ("PaDiM", padim_image, "이번에 CPU로 실행한 PaDiM 결과입니다."),
+                    (
+                        "FastFlow · 1에폭 예비 실행",
+                        fastflow_image,
+                        "1에폭 예비 시각화입니다. 성능표의 50에폭 FastFlow 수치와 다른 실행 결과입니다.",
+                    ),
+                ]
+                for row_start in range(0, len(panels), 2):
+                    columns = st.columns(2)
+                    for column, (model_name, image_path, note) in zip(columns, panels[row_start:row_start + 2]):
+                        with column:
+                            st.markdown(f"##### {model_name}")
+                            if image_path:
+                                st.image(str(image_path), use_container_width=True)
+                                if note:
+                                    st.caption(note)
+                            else:
+                                st.info("이 결함 종류의 시각화 자료가 아직 없습니다.")
+                st.caption("각 결과 이미지는 원본, 정답 마스크, 이상 히트맵, 예측 마스크 순서입니다.")
             else:
                 st.warning("두 모델 결과 폴더에서 공통 샘플 이미지를 찾지 못했습니다.")
         else:
