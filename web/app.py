@@ -201,7 +201,7 @@ def render_model_comparison() -> None:
     )
 
     st.markdown("#### 결함 이미지 결과 비교")
-    st.caption("PatchCore, EfficientAD, PaDiM과 FastFlow 예비 실행 결과를 비교합니다.")
+    st.caption("PatchCore, EfficientAD, PaDiM, FastFlow와 WinCLIP의 결함 시각화 결과를 비교합니다.")
     if PATCHCORE_RESULTS.exists() and EFFICIENTAD_RESULTS.exists():
         available_defects = sorted(
             folder.name
@@ -227,6 +227,15 @@ def render_model_comparison() -> None:
                     (root / defect / sample_name for root in fastflow_roots if (root / defect / sample_name).exists()),
                     None,
                 )
+                winclip_image = (
+                    PROJECT_ROOT
+                    / "outputs"
+                    / "visualizations"
+                    / "wood"
+                    / "winclip"
+                    / defect
+                    / sample_name
+                )
                 panels = [
                     ("PatchCore", patch_dir / sample_name, None),
                     ("EfficientAD · 1,000 steps", efficient_dir / sample_name, None),
@@ -235,6 +244,11 @@ def render_model_comparison() -> None:
                         "FastFlow · 1에폭 예비 실행",
                         fastflow_image,
                         "1에폭 예비 시각화입니다. 성능표의 50에폭 FastFlow 수치와 다른 실행 결과입니다.",
+                    ),
+                    (
+                        "WinCLIP · zero-shot",
+                        winclip_image if winclip_image.exists() else None,
+                        "wood의 good, color, combined, hole, liquid, scratch 유형별 예시 이미지입니다. 성능 비교 지표는 전체 평가 결과를 기준으로 확인해 주세요.",
                     ),
                 ]
                 for row_start in range(0, len(panels), 2):
