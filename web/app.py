@@ -41,11 +41,23 @@ EFFICIENTAD_RESULTS = Path(
     )
 )
 
-DEFECTS = {
-    "wood": ["color", "combined", "hole", "liquid", "scratch"],
-    "tile": ["crack", "glue_strip", "gray_stroke", "oil", "rough"],
-    "metal_nut": ["bent", "color", "flip", "scratch"],
-}
+def discover_defects(data_root: Path) -> dict[str, list[str]]:
+    """Discover MVTec categories and test defect folders present on disk."""
+    categories: dict[str, list[str]] = {}
+    if not data_root.is_dir():
+        return categories
+
+    for category_dir in sorted(path for path in data_root.iterdir() if path.is_dir()):
+        test_dir = category_dir / "test"
+        if not test_dir.is_dir():
+            continue
+        defects = sorted(path.name for path in test_dir.iterdir() if path.is_dir())
+        if defects:
+            categories[category_dir.name] = defects
+    return categories
+
+
+DEFECTS = discover_defects(DATA_ROOT)
 MODEL_ORDER = [
     "PatchCore",
     "PaDiM",
