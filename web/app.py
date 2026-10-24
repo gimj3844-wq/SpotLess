@@ -146,25 +146,42 @@ def find_fastflow_image_roots() -> list[Path]:
     return [*local_runs, asset_root]
 
 
-def find_winclip_checkpoint(category: str) -> Path | None:
-    """Find the newest local WinCLIP checkpoint for the requested category."""
-    checkpoint_root = PROJECT_ROOT / "results" / "WinClip" / "MVTecAD" / category
-    checkpoints = list(checkpoint_root.glob("*/weights/lightning/model.ckpt"))
+def find_upload_checkpoint(model_name: str, category: str) -> Path | None:
+    """Find the newest local checkpoint available for uploaded-image inference."""
+    checkpoint_patterns = {
+        "WinCLIP": [f"results/WinClip/MVTecAD/{category}/*/weights/lightning/model.ckpt"],
+        "PaDiM": [f"results/padim_cpu_trial_*/Padim/MVTecAD/{category}/*/weights/lightning/model.ckpt"],
+        "FastFlow": [f"results/fastflow_cpu_trial_*/Fastflow/MVTecAD/{category}/*/weights/lightning/model.ckpt"],
+    }
+    patterns = checkpoint_patterns.get(model_name, [])
+    checkpoints = [path for pattern in patterns for path in PROJECT_ROOT.glob(pattern)]
     return max(checkpoints, key=lambda path: path.stat().st_mtime) if checkpoints else None
 
 
-def predict_uploaded_image(image_path: Path, checkpoint: Path, category: str) -> dict:
-    """Run one CPU-only WinCLIP prediction without training."""
+def predict_uploaded_image(image_path: Path, checkpoint: Path, category: str, model_name: str) -> dict:
+    """Run one CPU-only prediction using an available local model checkpoint."""
     import numpy as np
     import torch
     from anomalib.engine import Engine
-    from anomalib.models import WinClip
     from matplotlib import colormaps
 
     torch.set_num_threads(2)
-    model = WinClip(class_name=category, k_shot=0)
+    if model_name == "WinCLIP":
+        from anomalib.models import WinClip
+
+        model = WinClip(class_name=category, k_shot=0)
+    elif model_name == "PaDiM":
+        from anomalib.models import Padim
+
+        model = Padim(backbone="resnet18", layers=["layer1", "layer2", "layer3"], pre_trained=True)
+    elif model_name == "FastFlow":
+        from anomalib.models import Fastflow
+
+        model = Fastflow(backbone="resnet18", pre_trained=True, flow_steps=8)
+    else:
+        raise ValueError(f"{model_name} 모델의 업로드 추론은 아직 연결되지 않았습니다.")
     engine = Engine(
-        default_root_dir=Path(tempfile.gettempdir()) / "spotless_winclip_upload",
+        default_root_dir=Path(tempfile.gettempdir()) / "spotless_upload_inference" / model_name,
         accelerator="cpu",
         devices=1,
         enable_progress_bar=False,
@@ -531,20 +548,21 @@ else:
                 st.image(uploaded_image, caption=uploaded_image.name, use_container_width=True)
             with right:
                 st.markdown("##### 추론 결과")
-                checkpoint = find_winclip_checkpoint(upload_category) if model == "WinCLIP" else None
-                if model != "WinCLIP":
-                    st.info("직접 업로드 추론은 현재 WinCLIP에서 사용할 수 있습니다. 다른 모델의 학습 체크포인트가 준비되면 연결할 수 있습니다.")
+                supported_upload_models = {"WinCLIP", "PaDiM", "FastFlow"}
+                checkpoint = find_upload_checkpoint(model, upload_category)
+                if model not in supported_upload_models:
+                    st.info("현재 업로드 추론은 체크포인트가 준비된 PaDiM, FastFlow, WinCLIP에서 지원합니다.")
                 elif checkpoint is None:
-                    st.warning("이 PC에서 wood WinCLIP 체크포인트를 찾지 못했습니다. 학습된 체크포인트가 있어야 업로드 이미지 추론을 실행할 수 있습니다.")
+                    st.warning(f"이 PC에서 wood {model} 체크포인트를 찾지 못했습니다. 해당 모델의 학습 체크포인트가 있어야 업로드 추론을 실행할 수 있습니다.")
                 else:
-                    st.caption("wood 이미지 한 장을 CPU로 추론합니다. 학습은 진행하지 않습니다.")
+                    st.caption(f"wood 이미지 한 장을 {model}로 CPU 추론합니다. 학습은 진행하지 않습니다.")
                     if st.button("추론 실행", type="primary"):
                         with tempfile.TemporaryDirectory(prefix="spotless_upload_") as temp_dir:
                             image_path = Path(temp_dir) / Path(uploaded_image.name).name
                             image_path.write_bytes(uploaded_image.getvalue())
                             try:
-                                with st.spinner("WinCLIP 추론 중입니다. CPU에서는 잠시 걸릴 수 있습니다."):
-                                    result = predict_uploaded_image(image_path, checkpoint, upload_category)
+                                with st.spinner(f"{model} 추론 중입니다. CPU에서는 잠시 걸릴 수 있습니다."):
+                                    result = predict_uploaded_image(image_path, checkpoint, upload_category, model)
                                 st.metric("이상 점수", f"{result['score']:.4f}")
                                 heat_col, mask_col = st.columns(2)
                                 with heat_col:
@@ -557,4 +575,4 @@ else:
                             except Exception as error:
                                 st.error(f"추론을 완료하지 못했습니다: {error}")
         else:
-            st.info("wood 이미지를 업로드하고 WinCLIP을 선택하면 실제 추론을 실행할 수 있습니다. 현재 다른 모델의 업로드 추론은 연결되어 있지 않습니다.")
+            st.info("wood 이미지를 업로드하고 PaDiM, FastFlow, WinCLIP 중 하나를 선택하면 실제 추론을 실행할 수 있습니다. 체크포인트가 없는 모델은 아직 지원하지 않습니다.")
