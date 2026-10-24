@@ -161,9 +161,21 @@ def find_fastflow_image_roots() -> list[Path]:
 def find_upload_checkpoint(model_name: str, category: str) -> Path | None:
     """Find the newest local checkpoint available for uploaded-image inference."""
     checkpoint_patterns = {
-        "WinCLIP": [f"results/WinClip/MVTecAD/{category}/*/weights/lightning/model.ckpt"],
+        "PatchCore": [
+            f"results/Patchcore/MVTecAD/{category}/*/weights/lightning/model.ckpt",
+            f"results/patchcore*/Patchcore/MVTecAD/{category}/*/weights/lightning/model.ckpt",
+        ],
         "PaDiM": [f"results/padim_cpu_trial_*/Padim/MVTecAD/{category}/*/weights/lightning/model.ckpt"],
+        "EfficientAD": [
+            f"results/EfficientAd/MVTecAD/{category}/*/weights/lightning/model.ckpt",
+            f"results/efficientad*/EfficientAd/MVTecAD/{category}/*/weights/lightning/model.ckpt",
+        ],
         "FastFlow": [f"results/fastflow_cpu_trial_*/Fastflow/MVTecAD/{category}/*/weights/lightning/model.ckpt"],
+        "Reverse Distillation": [
+            f"results/ReverseDistillation/MVTecAD/{category}/*/weights/lightning/model.ckpt",
+            f"results/reverse_distillation*/ReverseDistillation/MVTecAD/{category}/*/weights/lightning/model.ckpt",
+        ],
+        "WinCLIP": [f"results/WinClip/MVTecAD/{category}/*/weights/lightning/model.ckpt"],
     }
     patterns = checkpoint_patterns.get(model_name, [])
     checkpoints = [path for pattern in patterns for path in PROJECT_ROOT.glob(pattern)]
@@ -178,18 +190,40 @@ def predict_uploaded_image(image_path: Path, checkpoint: Path, category: str, mo
     from matplotlib import colormaps
 
     torch.set_num_threads(2)
-    if model_name == "WinCLIP":
-        from anomalib.models import WinClip
+    if model_name == "PatchCore":
+        from anomalib.models import Patchcore
 
-        model = WinClip(class_name=category, k_shot=0)
+        model = Patchcore(
+            backbone="wide_resnet50_2",
+            layers=("layer2", "layer3"),
+            pre_trained=True,
+            coreset_sampling_ratio=0.1,
+            num_neighbors=9,
+        )
     elif model_name == "PaDiM":
         from anomalib.models import Padim
 
         model = Padim(backbone="resnet18", layers=["layer1", "layer2", "layer3"], pre_trained=True)
+    elif model_name == "EfficientAD":
+        from anomalib.models import EfficientAd
+
+        model = EfficientAd(imagenet_dir=PROJECT_ROOT / "data" / "imagenette", model_size="small")
     elif model_name == "FastFlow":
         from anomalib.models import Fastflow
 
         model = Fastflow(backbone="resnet18", pre_trained=True, flow_steps=8)
+    elif model_name == "Reverse Distillation":
+        from anomalib.models import ReverseDistillation
+
+        model = ReverseDistillation(
+            backbone="wide_resnet50_2",
+            layers=("layer1", "layer2", "layer3"),
+            pre_trained=True,
+        )
+    elif model_name == "WinCLIP":
+        from anomalib.models import WinClip
+
+        model = WinClip(class_name=category, k_shot=0)
     else:
         raise ValueError(f"{model_name} 모델의 업로드 추론은 아직 연결되지 않았습니다.")
     engine = Engine(
@@ -560,10 +594,10 @@ else:
                 st.image(uploaded_image, caption=uploaded_image.name, use_container_width=True)
             with right:
                 st.markdown("##### 추론 결과")
-                supported_upload_models = {"WinCLIP", "PaDiM", "FastFlow"}
+                supported_upload_models = set(MODEL_ORDER)
                 checkpoint = find_upload_checkpoint(model, upload_category)
                 if model not in supported_upload_models:
-                    st.info("현재 업로드 추론은 체크포인트가 준비된 PaDiM, FastFlow, WinCLIP에서 지원합니다.")
+                    st.info("현재 선택한 모델의 체크포인트가 준비되어 있어야 업로드 추론을 실행할 수 있습니다.")
                 elif checkpoint is None:
                     st.warning(f"이 PC에서 wood {model} 체크포인트를 찾지 못했습니다. 해당 모델의 학습 체크포인트가 있어야 업로드 추론을 실행할 수 있습니다.")
                 else:
@@ -587,4 +621,4 @@ else:
                             except Exception as error:
                                 st.error(f"추론을 완료하지 못했습니다: {error}")
         else:
-            st.info("wood 이미지를 업로드하고 PaDiM, FastFlow, WinCLIP 중 하나를 선택하면 실제 추론을 실행할 수 있습니다. 체크포인트가 없는 모델은 아직 지원하지 않습니다.")
+            st.info("wood 이미지를 업로드하고 모델을 선택하면 체크포인트가 있는 경우 실제 추론을 실행할 수 있습니다. 체크포인트가 없는 모델은 실행할 수 없습니다.")
