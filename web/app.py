@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import tempfile
 from pathlib import Path
 
 import pandas as pd
@@ -143,6 +144,48 @@ def find_fastflow_image_roots() -> list[Path]:
     )
     asset_root = PROJECT_ROOT / "web" / "assets" / "fastflow" / "wood"
     return [*local_runs, asset_root]
+
+
+def find_winclip_checkpoint(category: str) -> Path | None:
+    """Find the newest local WinCLIP checkpoint for the requested category."""
+    checkpoint_root = PROJECT_ROOT / "results" / "WinClip" / "MVTecAD" / category
+    checkpoints = list(checkpoint_root.glob("*/weights/lightning/model.ckpt"))
+    return max(checkpoints, key=lambda path: path.stat().st_mtime) if checkpoints else None
+
+
+def predict_uploaded_image(image_path: Path, checkpoint: Path, category: str) -> dict:
+    """Run one CPU-only WinCLIP prediction without training."""
+    import numpy as np
+    import torch
+    from anomalib.engine import Engine
+    from anomalib.models import WinClip
+    from matplotlib import colormaps
+
+    torch.set_num_threads(2)
+    model = WinClip(class_name=category, k_shot=0)
+    engine = Engine(
+        default_root_dir=Path(tempfile.gettempdir()) / "spotless_winclip_upload",
+        accelerator="cpu",
+        devices=1,
+        enable_progress_bar=False,
+    )
+    predictions = engine.predict(
+        model=model,
+        data_path=image_path,
+        ckpt_path=checkpoint,
+        return_predictions=True,
+    )
+    if not predictions:
+        raise RuntimeError("모델에서 추론 결과를 반환하지 않았습니다.")
+
+    prediction = predictions[0]
+    anomaly_map = prediction.anomaly_map.detach().cpu().numpy().squeeze()
+    minimum, maximum = float(anomaly_map.min()), float(anomaly_map.max())
+    normalized = (anomaly_map - minimum) / max(maximum - minimum, 1e-8)
+    heatmap = (colormaps["viridis"](np.clip(normalized, 0, 1))[:, :, :3] * 255).astype(np.uint8)
+    pred_mask = prediction.pred_mask.detach().cpu().numpy().squeeze().astype(np.uint8) * 255
+    score = float(prediction.pred_score.detach().cpu().reshape(-1)[0])
+    return {"score": score, "heatmap": heatmap, "pred_mask": pred_mask}
 
 def render_model_comparison() -> None:
     st.subheader("6종 모델 성능 비교")
@@ -459,6 +502,7 @@ else:
                 else None
             )
         else:
+            upload_category = st.selectbox("검사 대상", ["wood"])
             uploaded_image = st.file_uploader("검사 이미지", type=["png", "jpg", "jpeg"])
 
     if source == "MVTec 예시":
@@ -486,7 +530,31 @@ else:
                 st.markdown("##### 업로드한 이미지")
                 st.image(uploaded_image, caption=uploaded_image.name, use_container_width=True)
             with right:
-                st.markdown("##### 모델 결과")
-                st.info("직접 업로드 이미지에 대한 실제 모델 추론 기능은 아직 연결되지 않았습니다.")
+                st.markdown("##### 추론 결과")
+                checkpoint = find_winclip_checkpoint(upload_category) if model == "WinCLIP" else None
+                if model != "WinCLIP":
+                    st.info("직접 업로드 추론은 현재 WinCLIP에서 사용할 수 있습니다. 다른 모델의 학습 체크포인트가 준비되면 연결할 수 있습니다.")
+                elif checkpoint is None:
+                    st.warning("이 PC에서 wood WinCLIP 체크포인트를 찾지 못했습니다. 학습된 체크포인트가 있어야 업로드 이미지 추론을 실행할 수 있습니다.")
+                else:
+                    st.caption("wood 이미지 한 장을 CPU로 추론합니다. 학습은 진행하지 않습니다.")
+                    if st.button("추론 실행", type="primary"):
+                        with tempfile.TemporaryDirectory(prefix="spotless_upload_") as temp_dir:
+                            image_path = Path(temp_dir) / Path(uploaded_image.name).name
+                            image_path.write_bytes(uploaded_image.getvalue())
+                            try:
+                                with st.spinner("WinCLIP 추론 중입니다. CPU에서는 잠시 걸릴 수 있습니다."):
+                                    result = predict_uploaded_image(image_path, checkpoint, upload_category)
+                                st.metric("이상 점수", f"{result['score']:.4f}")
+                                heat_col, mask_col = st.columns(2)
+                                with heat_col:
+                                    st.markdown("**이상 히트맵**")
+                                    st.image(result["heatmap"], use_container_width=True)
+                                with mask_col:
+                                    st.markdown("**예측 마스크**")
+                                    st.image(result["pred_mask"], use_container_width=True)
+                                st.caption("히트맵은 이미지 내부의 상대적인 이상 점수 분포이며, 정답 마스크가 없는 사용자 이미지의 참고 결과입니다.")
+                            except Exception as error:
+                                st.error(f"추론을 완료하지 못했습니다: {error}")
         else:
-            st.info("검사 이미지를 업로드하면 이곳에 표시됩니다.")
+            st.info("wood 이미지를 업로드하고 WinCLIP을 선택하면 실제 추론을 실행할 수 있습니다. 현재 다른 모델의 업로드 추론은 연결되어 있지 않습니다.")
