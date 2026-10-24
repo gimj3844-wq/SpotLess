@@ -1,0 +1,330 @@
+{
+  "target": "tile",
+  "shot": 2,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "protocol": "대상 카테고리 train/good에서 seed별로 K장을 뽑아 적응, 대상 테스트셋 전체로 평가. 모든 방법이 같은 support를 사용. F1은 테스트셋 기준 adaptive 임계값.",
+  "test_images": 117,
+  "methods": {
+    "regad_meta": {
+      "mean": {
+        "image_AUROC": 0.9816,
+        "image_F1Score": 0.9625,
+        "pixel_AUROC": 0.9428,
+        "pixel_F1Score": 0.5648,
+        "adapt_and_test_seconds": 7.6667,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0094,
+        "image_F1Score": 0.0116,
+        "pixel_AUROC": 0.0016,
+        "pixel_F1Score": 0.004,
+        "adapt_and_test_seconds": 0.4922,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.9888167381286621,
+          "image_F1Score": 0.9704142212867737,
+          "pixel_AUROC": 0.9449067115783691,
+          "pixel_F1Score": 0.5704131722450256,
+          "adapt_and_test_seconds": 8.3,
+          "seed": 0,
+          "support": [
+            "146.png",
+            "194.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9682539701461792,
+          "image_F1Score": 0.9461076855659485,
+          "pixel_AUROC": 0.9410437941551208,
+          "pixel_F1Score": 0.5613909959793091,
+          "adapt_and_test_seconds": 7.1,
+          "seed": 1,
+          "support": [
+            "108.png",
+            "117.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9877345561981201,
+          "image_F1Score": 0.9710982441902161,
+          "pixel_AUROC": 0.9424033164978027,
+          "pixel_F1Score": 0.5626802444458008,
+          "adapt_and_test_seconds": 7.6,
+          "seed": 2,
+          "support": [
+            "060.png",
+            "191.png"
+          ]
+        }
+      ],
+      "checkpoint": "results/RegAD/tile/k2/model.pt"
+    },
+    "regad_nometa": {
+      "mean": {
+        "image_AUROC": 0.9369,
+        "image_F1Score": 0.9338,
+        "pixel_AUROC": 0.8744,
+        "pixel_F1Score": 0.4082,
+        "adapt_and_test_seconds": 7.5,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0197,
+        "image_F1Score": 0.0163,
+        "pixel_AUROC": 0.0048,
+        "pixel_F1Score": 0.0116,
+        "adapt_and_test_seconds": 0.3742,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.9494948983192444,
+          "image_F1Score": 0.9485714435577393,
+          "pixel_AUROC": 0.8807145357131958,
+          "pixel_F1Score": 0.42087051272392273,
+          "adapt_and_test_seconds": 7.9,
+          "seed": 0,
+          "support": [
+            "146.png",
+            "194.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9090909957885742,
+          "image_F1Score": 0.9111111164093018,
+          "pixel_AUROC": 0.8691658973693848,
+          "pixel_F1Score": 0.39282238483428955,
+          "adapt_and_test_seconds": 7.0,
+          "seed": 1,
+          "support": [
+            "108.png",
+            "117.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9520201683044434,
+          "image_F1Score": 0.9418604969978333,
+          "pixel_AUROC": 0.873217761516571,
+          "pixel_F1Score": 0.411011278629303,
+          "adapt_and_test_seconds": 7.6,
+          "seed": 2,
+          "support": [
+            "060.png",
+            "191.png"
+          ]
+        }
+      ]
+    },
+    "padim_kshot": {
+      "mean": {
+        "image_AUROC": 0.8076,
+        "image_F1Score": 0.8536,
+        "pixel_AUROC": 0.7778,
+        "pixel_F1Score": 0.3076,
+        "adapt_and_test_seconds": 11.3667,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0281,
+        "image_F1Score": 0.0108,
+        "pixel_AUROC": 0.0237,
+        "pixel_F1Score": 0.0251,
+        "adapt_and_test_seconds": 0.3091,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.7691197991371155,
+          "image_F1Score": 0.8383838534355164,
+          "pixel_AUROC": 0.810320258140564,
+          "pixel_F1Score": 0.34087926149368286,
+          "adapt_and_test_seconds": 11.8,
+          "seed": 0,
+          "support": [
+            "146.png",
+            "194.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.8181818127632141,
+          "image_F1Score": 0.8618784546852112,
+          "pixel_AUROC": 0.7545878887176514,
+          "pixel_F1Score": 0.2803824841976166,
+          "adapt_and_test_seconds": 11.2,
+          "seed": 1,
+          "support": [
+            "108.png",
+            "117.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.8354978561401367,
+          "image_F1Score": 0.8604651093482971,
+          "pixel_AUROC": 0.7684933543205261,
+          "pixel_F1Score": 0.3014981746673584,
+          "adapt_and_test_seconds": 11.1,
+          "seed": 2,
+          "support": [
+            "060.png",
+            "191.png"
+          ]
+        }
+      ]
+    },
+    "patchcore_kshot": {
+      "mean": {
+        "image_AUROC": 0.9996,
+        "image_F1Score": 0.9921,
+        "pixel_AUROC": 0.9555,
+        "pixel_F1Score": 0.6246,
+        "adapt_and_test_seconds": 17.8,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0005,
+        "image_F1Score": 0.0027,
+        "pixel_AUROC": 0.0016,
+        "pixel_F1Score": 0.0066,
+        "adapt_and_test_seconds": 1.1314,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 1.0,
+          "image_F1Score": 0.9940119981765747,
+          "pixel_AUROC": 0.9572235345840454,
+          "pixel_F1Score": 0.6337228417396545,
+          "adapt_and_test_seconds": 19.4,
+          "seed": 0,
+          "support": [
+            "146.png",
+            "194.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.998917818069458,
+          "image_F1Score": 0.9882352948188782,
+          "pixel_AUROC": 0.9559125900268555,
+          "pixel_F1Score": 0.6218123435974121,
+          "adapt_and_test_seconds": 17.0,
+          "seed": 1,
+          "support": [
+            "108.png",
+            "117.png"
+          ]
+        },
+        {
+          "image_AUROC": 1.0,
+          "image_F1Score": 0.9940119981765747,
+          "pixel_AUROC": 0.9533666372299194,
+          "pixel_F1Score": 0.6184043288230896,
+          "adapt_and_test_seconds": 17.0,
+          "seed": 2,
+          "support": [
+            "060.png",
+            "191.png"
+          ]
+        }
+      ]
+    },
+    "winclip_kshot": {
+      "mean": {
+        "image_AUROC": 0.9993,
+        "image_F1Score": 0.9861,
+        "pixel_AUROC": 0.9023,
+        "pixel_F1Score": 0.5052,
+        "adapt_and_test_seconds": 293.0667,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0003,
+        "image_F1Score": 0.0028,
+        "pixel_AUROC": 0.0025,
+        "pixel_F1Score": 0.0056,
+        "adapt_and_test_seconds": 0.8994,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.9996392726898193,
+          "image_F1Score": 0.988095223903656,
+          "pixel_AUROC": 0.902328610420227,
+          "pixel_F1Score": 0.512825608253479,
+          "adapt_and_test_seconds": 291.8,
+          "seed": 0,
+          "support": [
+            "146.png",
+            "194.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.998917818069458,
+          "image_F1Score": 0.9822485446929932,
+          "pixel_AUROC": 0.905288577079773,
+          "pixel_F1Score": 0.4996950030326843,
+          "adapt_and_test_seconds": 293.6,
+          "seed": 1,
+          "support": [
+            "108.png",
+            "117.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9992785453796387,
+          "image_F1Score": 0.988095223903656,
+          "pixel_AUROC": 0.8991801142692566,
+          "pixel_F1Score": 0.5032036900520325,
+          "adapt_and_test_seconds": 293.8,
+          "seed": 2,
+          "support": [
+            "060.png",
+            "191.png"
+          ]
+        }
+      ]
+    }
+  },
+  "reference": {
+    "zero_shot_transfer_from_wood": {
+      "patchcore_transfer_tile": {
+        "image_AUROC": 0.7965,
+        "image_F1Score": 0.8358,
+        "pixel_AUROC": 0.695,
+        "pixel_F1Score": 0.1383
+      },
+      "padim_transfer_tile": {
+        "image_AUROC": 0.4704,
+        "image_F1Score": 0.8358,
+        "pixel_AUROC": 0.361,
+        "pixel_F1Score": 0.1304
+      },
+      "fastflow_transfer_tile": {
+        "image_AUROC": 0.4989,
+        "image_F1Score": 0.8358,
+        "pixel_AUROC": 0.4125,
+        "pixel_F1Score": 0.132
+      },
+      "reverse_distillation_transfer_tile": {
+        "image_AUROC": 0.8355,
+        "image_F1Score": 0.8358,
+        "pixel_AUROC": 0.6931,
+        "pixel_F1Score": 0.1344
+      }
+    },
+    "winclip_zero_shot": {
+      "winclip_transfer_tile": {
+        "image_AUROC": 1.0,
+        "image_F1Score": 0.8358,
+        "pixel_AUROC": 0.7689,
+        "pixel_F1Score": 0.198
+      }
+    }
+  }
+}

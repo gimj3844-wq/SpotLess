@@ -135,6 +135,7 @@ SpotLess/
 - 이 폴더(`SpotLess/`)가 git 저장소 루트. `data/`·`results/`·체크포인트(`*.ckpt` 등)는 `.gitignore`로 제외 — 데이터는 첫 실행 시 자동 다운로드되고, 체크포인트가 필요하면 Google Drive 등으로 따로 공유
 - 패키지 목록은 `requirements.txt` (`pip install -r requirements.txt`)
 - 모델별 평가 지표는 `outputs/metrics/*.json`으로 자동 저장됨 (성능 비교표는 여기서 취합)
+- 보고서·PPT용 히트맵 비교 그림은 `python src/visualization/make_figures.py` → `outputs/figures/*.png` (anomalib 결과 이미지를 잘라 모으므로 재학습 불필요, git에 포함). anomalib 히트맵은 모델마다 정규화 기준이 달라 색 세기를 모델 간에 직접 비교하면 안 됨
 - 학습된 PatchCore는 `python src/models/patchcore.py --ckpt <체크포인트 경로>`로 재학습 없이 평가만 할 수 있음
 
 ## 모델 비교 확장 (교수님 중간 피드백, 10/15)
@@ -146,6 +147,15 @@ SpotLess/
 - 전이 검증: `src/evaluation/transfer.py` (wood 체크포인트 그대로 다른 카테고리 평가, 임계값도 wood 기준) → `outputs/metrics/<모델>_transfer_<카테고리>.json`
 - 경량화 확장 스켈레톤: `src/compression/pruning.py`, `src/compression/lora.py` (LoRA는 추론 경량화가 아니라 학습·적응 비용 경량화)
 - **주의**: anomalib MVTecAD 기본값은 검증셋 = 테스트셋(`val_split_mode=SAME_AS_TEST`). 모든 모델의 F1 임계값이 테스트셋으로 정해지므로 F1은 낙관적인 값이고, 검증 지표로 조기 종료를 하면 테스트 누수가 됨
+
+## 메타러닝 few-shot 전이 (교수님 피드백, 10/25)
+
+- 방법: RegAD(ECCV 2022) 공식 코드(MIT)를 MPS용으로 옮김 (`src/metalearning/`). 대상(tile·wood)을 뺀 MVTec 14개 카테고리로 에피소딕 메타학습, 대상별 모델 1개(K=2, 25에폭, 약 75분)를 K=2/4/8 평가에 공통 사용
+- 공식 코드는 대상 테스트셋으로 최고 에폭을 고르는 테스트 누수가 있어, 여기서는 고정 에폭 최종 모델을 씀
+- 비교군: 메타학습 없는 RegAD(ablation), PatchCore·PaDiM·WinCLIP K-shot. 모든 방법이 시드 0/1/2마다 같은 support K장 사용 → `outputs/metrics/metalearning_fewshot_<카테고리>_k<K>.json`
+- 데이터는 224x224 캐시 `data/processed/regad_224/` (최초 1회 생성, 약 0.85GB)
+- **주의**: torchmetrics AUROC/F1은 0~1 밖 점수에 sigmoid를 씌우므로, 거리 기반 점수는 min-max 정규화 후 넣을 것
+- 결과 요약: 메타학습은 두 카테고리 모두 Pixel AUROC를 2~7%p 올림(tile 0.874→0.943, K=2). 단, tile은 PatchCore K-shot이 정상 2장만으로 Image AUROC 1.000이라 전체 최고는 아님
 
 ## 작업 시 참고 사항
 

@@ -1,0 +1,26 @@
+{
+  "model": "ResNet18 supervised (binary classifier + Grad-CAM)",
+  "backbone": "resnet18",
+  "category": "wood",
+  "protocol": "5-fold stratified CV on test set, out-of-fold predictions on all 79 test images",
+  "train_images_per_fold": "train/good 247 + test 4/5",
+  "epochs": 20,
+  "accelerator": "mps",
+  "fit_seconds": 689.6,
+  "per_defect_type_image_AUROC": {
+    "color": 1.0,
+    "combined": 1.0,
+    "hole": 1.0,
+    "liquid": 1.0,
+    "scratch": 1.0
+  },
+  "note": "image/pixel F1은 anomalib과 같은 adaptive 임계값, image_F1Score_at_0.5는 확률 0.5 기준",
+  "seed": 42,
+  "metrics": {
+    "image_AUROC": 1.0,
+    "image_F1Score": 1.0,
+    "pixel_AUROC": 0.8776019215583801,
+    "pixel_F1Score": 0.2895887494087219,
+    "image_F1Score_at_0.5": 0.9830508232116699
+  }
+}

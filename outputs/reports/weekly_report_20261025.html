@@ -1,0 +1,264 @@
+<title>SpotLess 위클리 보고서 10/19~10/25</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 레이아웃: 모델 비교 보고서와 같은 한 단 900px 문서형 */
+:root {
+  --bg: #f5f6f7; --surface: #fff; --fg: #1c2126; --muted: #5d6873; --line: #dce1e6;
+  --accent: #1f5f8b; --bar: #8fb6d3; --bar-top: #1f5f8b; --warn: #8a5a00; --warn-soft: #fbf1dc;
+  --ok: #2f6f3e; --ok-soft: #e5f2e7;
+  --font: -apple-system, "Apple SD Gothic Neo", "Pretendard", system-ui, sans-serif;
+  --mono: "SF Mono", Menlo, ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #121619; --surface: #1a1f24; --fg: #e3e8ec; --muted: #9aa5b0; --line: #2d353d;
+    --accent: #7db6dd; --bar: #34556d; --bar-top: #7db6dd; --warn: #e6b65c; --warn-soft: #33270f;
+    --ok: #8fd19e; --ok-soft: #1c3322; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #121619; --surface: #1a1f24; --fg: #e3e8ec; --muted: #9aa5b0; --line: #2d353d;
+  --accent: #7db6dd; --bar: #34556d; --bar-top: #7db6dd; --warn: #e6b65c; --warn-soft: #33270f;
+  --ok: #8fd19e; --ok-soft: #1c3322; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.7 var(--font); word-break: keep-all; }
+.wrap { max-width: 900px; margin: 0 auto; padding-block: 40px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 40px; }
+h1 { margin: 0; font-size: 28px; line-height: 1.3; text-wrap: balance; }
+h2 { margin: 0; font-size: 19px; text-wrap: balance; }
+h3 { margin: 8px 0 0; font-size: 16px; }
+p { margin: 0; }
+.meta { color: var(--muted); font-size: 13px; margin-top: 6px; }
+section { display: grid; gap: 14px; min-width: 0; }
+.lead { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 22px; }
+.lead ul, section ul { margin: 0; padding-left: 20px; display: grid; gap: 6px; }
+.box { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: middle; }
+thead th { font-size: 12px; color: var(--muted); background: var(--bg); white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+td.n { font-family: var(--mono); font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+td.best, .best { color: var(--accent); font-weight: 700; }
+.sub { color: var(--muted); font-size: 12.5px; }
+.pill { display: inline-block; font-size: 12px; font-weight: 600; padding: 1px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.done { color: var(--ok); background: var(--ok-soft); }
+.pill.prep { color: var(--warn); background: var(--warn-soft); }
+.barrow { display: grid; grid-template-columns: 150px 1fr 56px; gap: 10px; align-items: center; font-size: 13.5px; }
+.track { height: 14px; background: var(--bg); border-radius: 3px; position: relative; overflow: hidden; }
+.fill { height: 100%; background: var(--bar); border-radius: 3px; }
+.fill.top { background: var(--bar-top); }
+.bars { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 8px; }
+.bars .axis { font-size: 11.5px; color: var(--muted); display: grid; grid-template-columns: 150px 1fr 56px; gap: 10px; }
+.bars .axis span:nth-child(2) { display: flex; justify-content: space-between; }
+.pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+.pair > * { min-width: 0; }
+.note { background: var(--warn-soft); border-radius: 10px; padding: 16px 20px; }
+.note h2 { color: var(--warn); font-size: 16px; margin-bottom: 8px; }
+.model { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.model .fam { font-size: 11.5px; letter-spacing: .04em; color: var(--accent); font-weight: 600; }
+.model dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 5px 12px; font-size: 13.5px; line-height: 1.6; }
+.model dt { color: var(--muted); white-space: nowrap; }
+.model dd { margin: 0; }
+code { font-family: var(--mono); font-size: .9em; }
+a { color: var(--accent); }
+ul.check { list-style: none; padding-left: 0; }
+ul.check li::before { content: "☐"; color: var(--muted); margin-right: 8px; }
+@media (max-width: 560px) { .barrow, .bars .axis { grid-template-columns: 96px 1fr 48px; } .pair { grid-template-columns: 1fr; } }
+</style>
+
+<div class="wrap">
+
+<header>
+  <h1>SpotLess 위클리 보고서</h1>
+  <div class="meta">2026-10-19 ~ 10-25 · 캡스톤디자인2 (IC-PBL, Weflo) · MVTec AD wood·tile · MacBook Air (Apple MPS)</div>
+</header>
+
+<section class="lead">
+  <ul>
+    <li><b>교수님 중간 피드백(10/15) 다섯 항목을 모두 진행</b>했습니다. 경량화만 코드 구조 준비 단계입니다.</li>
+    <li><b>비지도 모델 6종 비교</b>: wood에서는 FastFlow가 단축 학습만으로 4개 지표 모두 1위 (Pixel AUROC 0.957).</li>
+    <li><b>전이 검증</b>: wood 모델을 tile에 그대로 쓰면 FastFlow·PaDiM은 무작위 수준(0.5)까지 떨어집니다.</li>
+    <li><b>이번 주 핵심, 메타러닝(RegAD)</b>: 새 표면의 정상 2장만으로 적응. 메타학습을 넣으면 Pixel AUROC가 tile 0.874 → 0.943, wood 0.922 → 0.950으로 올랐습니다.</li>
+    <li><b>지도학습 ResNet-18</b>은 판별은 1.000이지만 위치(0.878)와 처음 보는 결함에 약해, 비지도 방식을 택한 근거가 됩니다.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>1. 금주 진행 현황</h2>
+  <div class="box">
+    <table>
+      <thead><tr><th>피드백 항목</th><th>진행 내용</th><th>상태</th></tr></thead>
+      <tbody>
+        <tr><td>비지도 모델 추가</td><td>PaDiM·WinCLIP·FastFlow·Reverse Distillation 구현, 기존 PatchCore·EfficientAD와 6종 비교</td><td><span class="pill done">완료</span></td></tr>
+        <tr><td>카테고리 전이 검증</td><td>wood로 학습한 모델을 tile에 재학습 없이 적용</td><td><span class="pill done">완료</span></td></tr>
+        <tr><td>메타러닝 전이 강화</td><td>RegAD 에피소딕 메타학습, tile·wood에서 K=2·4·8 few-shot 평가</td><td><span class="pill done">완료</span></td></tr>
+        <tr><td>지도학습 비교군</td><td>ResNet-18, 5-fold 교차검증 + 처음 보는 결함 평가(LODO)</td><td><span class="pill done">완료</span></td></tr>
+        <tr><td>경량화 확장</td><td>pruning·LoRA 코드 구조</td><td><span class="pill prep">구조만 준비</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>2. 비지도 모델 6종 비교 (wood, 테스트 79장)</h2>
+  <div class="box">
+    <table>
+      <thead><tr><th>모델</th><th>학습량 (현재 / 논문)</th><th>Image AUROC</th><th>Pixel AUROC</th><th>Pixel F1</th></tr></thead>
+      <tbody>
+        <tr><td><b>FastFlow</b><div class="sub">ResNet-18</div></td><td>50 / 500에폭</td><td class="n best">0.996</td><td class="n best">0.957</td><td class="n best">0.587</td></tr>
+        <tr><td><b>PatchCore</b><div class="sub">WideResNet-50</div></td><td>역전파 없음</td><td class="n">0.985</td><td class="n">0.931</td><td class="n">0.467</td></tr>
+        <tr><td><b>PaDiM</b><div class="sub">ResNet-18</div></td><td>역전파 없음</td><td class="n">0.981</td><td class="n">0.915</td><td class="n">0.402</td></tr>
+        <tr><td><b>WinCLIP</b><div class="sub">CLIP ViT-B/16+</div></td><td>제로샷</td><td class="n">0.976</td><td class="n">0.851</td><td class="n">0.354</td></tr>
+        <tr><td><b>EfficientAD</b><div class="sub">small</div></td><td>1,000 / 70,000스텝</td><td class="n">0.986</td><td class="n">0.778</td><td class="n">0.431</td></tr>
+        <tr><td><b>Reverse Distillation</b><div class="sub">WideResNet-50</div></td><td>20 / 200에폭</td><td class="n">0.861</td><td class="n">0.874</td><td class="n">0.375</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li>PatchCore·PaDiM은 학습 없이 1~2분 만에 0.98 이상으로, 학습 비용 대비 성능이 가장 좋습니다.</li>
+    <li>FastFlow·RD·EfficientAD는 MacBook 학습 시간 때문에 단축 학습했습니다. 특히 RD·EfficientAD는 아직 덜 배운 상태로 보입니다.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>3. 전이 검증: wood로 학습 → tile에 재학습 없이 적용</h2>
+  <div class="box">
+    <table>
+      <thead><tr><th>모델</th><th>Image AUROC (wood → tile)</th><th>Pixel AUROC (wood → tile)</th></tr></thead>
+      <tbody>
+        <tr><td>WinCLIP</td><td class="n best">0.976 → 1.000</td><td class="n best">0.851 → 0.769</td></tr>
+        <tr><td>Reverse Distillation</td><td class="n">0.861 → 0.835</td><td class="n">0.874 → 0.693</td></tr>
+        <tr><td>PatchCore</td><td class="n">0.985 → 0.797</td><td class="n">0.931 → 0.695</td></tr>
+        <tr><td>FastFlow</td><td class="n">0.996 → 0.499</td><td class="n">0.957 → 0.412</td></tr>
+        <tr><td>PaDiM</td><td class="n">0.981 → 0.470</td><td class="n">0.915 → 0.361</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li>FastFlow·PaDiM은 wood 정상 분포를 학습하기 때문에, tile에서는 정상과 결함을 구분하지 못했습니다.</li>
+    <li>wood 기준 임계값으로는 모든 모델이 tile 이미지를 전부 결함으로 판정했습니다. 새 표면에는 그 표면의 정상 이미지가 필요하다는 뜻이고, 이것이 4번 메타러닝 실험의 동기입니다.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>4. 메타러닝 few-shot 전이: RegAD (이번 주 핵심)</h2>
+  <p>새 표면의 <b>정상 이미지 K장(2·4·8)만으로 재학습 없이 적응</b>하는 메타러닝 방법을 적용했습니다. 결함 라벨은 쓰지 않는 비지도 방식입니다.</p>
+
+  <div class="pair">
+    <div class="model">
+      <div class="fam">방법 · ECCV 2022</div>
+      <dl>
+        <dt>아이디어</dt><dd>특정 표면을 외우는 대신, "정상 K장과 비교해 다른 곳 찾기" 능력을 여러 카테고리로 연습</dd>
+        <dt>메타학습</dt><dd>대상을 뺀 MVTec 14개 카테고리를 각각 태스크로 사용. 에피소드마다 query 32장을 support K장에 정렬(STN)하도록 학습</dd>
+        <dt>적응</dt><dd>새 표면 정상 K장을 회전·이동·반전으로 22배 늘려 위치별 정상 분포를 만들고, 거리를 히트맵으로 출력</dd>
+      </dl>
+    </div>
+    <div class="model">
+      <div class="fam">실험 설정</div>
+      <dl>
+        <dt>대상</dt><dd>tile, wood (각각 메타학습에서 완전히 제외)</dd>
+        <dt>학습</dt><dd>대상별 1개 모델, K=2·25에폭, 약 75분</dd>
+        <dt>누수 제거</dt><dd>공식 코드의 "테스트셋으로 최고 에폭 고르기"를 없애고 고정 에폭 모델 사용</dd>
+        <dt>비교군</dt><dd>메타학습만 뺀 RegAD, PatchCore·PaDiM·WinCLIP K장</dd>
+        <dt>반복</dt><dd>시드 0·1·2, 모든 방법이 같은 support 이미지 사용</dd>
+      </dl>
+    </div>
+  </div>
+
+  <h3>메타학습 효과 (같은 구조에서 메타학습만 넣고 뺀 비교)</h3>
+  <div class="box">
+    <table>
+      <thead><tr><th>대상</th><th>K</th><th>Pixel AUROC<br>없음 → 메타학습</th><th>Pixel F1<br>없음 → 메타학습</th><th>Image AUROC<br>없음 → 메타학습</th></tr></thead>
+      <tbody>
+        <tr><td rowspan="3"><b>tile</b></td><td class="n">2</td><td class="n best">0.874 → 0.943</td><td class="n best">0.408 → 0.565</td><td class="n best">0.937 → 0.982</td></tr>
+        <tr><td class="n">4</td><td class="n best">0.889 → 0.944</td><td class="n best">0.429 → 0.556</td><td class="n best">0.953 → 0.983</td></tr>
+        <tr><td class="n">8</td><td class="n best">0.901 → 0.943</td><td class="n best">0.453 → 0.548</td><td class="n best">0.969 → 0.992</td></tr>
+        <tr><td rowspan="3"><b>wood</b></td><td class="n">2</td><td class="n best">0.922 → 0.950</td><td class="n best">0.419 → 0.516</td><td class="n">0.990 → 0.985</td></tr>
+        <tr><td class="n">4</td><td class="n best">0.931 → 0.953</td><td class="n best">0.429 → 0.513</td><td class="n">0.989 → 0.988</td></tr>
+        <tr><td class="n">8</td><td class="n best">0.933 → 0.955</td><td class="n best">0.422 → 0.514</td><td class="n">0.994 → 0.988</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="sub">학습 손실은 두 대상 모두 -0.005 → -0.35로 수렴했습니다. wood Image AUROC의 하락(0.5%p 이내)은 시드 간 편차 수준입니다.</p>
+
+  <h3>정상 2장으로 적응했을 때 다른 방법과 비교 (3시드 평균)</h3>
+  <div class="box">
+    <table>
+      <thead><tr><th>방법</th><th>tile<br>Image / Pixel</th><th>wood<br>Image / Pixel</th><th>적응+평가 시간</th></tr></thead>
+      <tbody>
+        <tr><td><b>RegAD 메타학습</b></td><td class="n">0.982 / 0.943</td><td class="n">0.985 / <span class="best">0.950</span></td><td class="n">7~10초</td></tr>
+        <tr><td>PatchCore 2장</td><td class="n best">1.000 / 0.956</td><td class="n">0.980 / 0.916</td><td class="n">13~18초</td></tr>
+        <tr><td>WinCLIP 2장</td><td class="n">0.999 / 0.902</td><td class="n"><span class="best">0.994</span> / 0.937</td><td class="n">3.5~5분</td></tr>
+        <tr><td>RegAD 메타학습 없음</td><td class="n">0.937 / 0.874</td><td class="n">0.990 / 0.922</td><td class="n">7~8초</td></tr>
+        <tr><td>PaDiM 2장</td><td class="n">0.808 / 0.778</td><td class="n">0.975 / 0.890</td><td class="n">약 10초</td></tr>
+        <tr><td class="sub">참고: 기존 방식</td><td class="n sub">wood 모델 그대로<br>0.797 / 0.695</td><td class="n sub">PatchCore 247장<br>0.985 / 0.931</td><td></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="bars" role="img" aria-label="wood 정상 2장 Pixel AUROC: RegAD 메타학습 0.950, WinCLIP 0.937, PatchCore 247장 0.931, RegAD 메타학습 없음 0.922, PatchCore 2장 0.916, PaDiM 2장 0.890">
+    <div style="font-size:13px;font-weight:600">wood, 정상 2장만 사용했을 때 Pixel AUROC (축 0.80 ~ 1.00)</div>
+    <div class="barrow"><span>RegAD 메타학습</span><div class="track"><div class="fill top" style="width:75.0%"></div></div><span class="n">0.950</span></div>
+    <div class="barrow"><span>WinCLIP</span><div class="track"><div class="fill" style="width:68.5%"></div></div><span class="n">0.937</span></div>
+    <div class="barrow"><span>PatchCore 247장*</span><div class="track"><div class="fill" style="width:65.5%"></div></div><span class="n">0.931</span></div>
+    <div class="barrow"><span>RegAD 메타 없음</span><div class="track"><div class="fill" style="width:61.0%"></div></div><span class="n">0.922</span></div>
+    <div class="barrow"><span>PatchCore</span><div class="track"><div class="fill" style="width:58.0%"></div></div><span class="n">0.916</span></div>
+    <div class="barrow"><span>PaDiM</span><div class="track"><div class="fill" style="width:45.0%"></div></div><span class="n">0.890</span></div>
+    <div class="axis"><span></span><span><span>0.80</span><span>0.90</span><span>1.00</span></span><span></span></div>
+  </div>
+  <p class="sub">* PatchCore 247장은 정상 이미지 전체로 학습한 참고값입니다. K=4·8에서도 순위는 같았습니다. 전체 수치는 <a href="https://claude.ai/artifact/WpnYaxFNtpTC7D927Skee5">모델 비교 보고서</a> 5번 섹션에 있습니다.</p>
+
+  <ul>
+    <li><b>기여는 "결함 위치 탐지 개선 + 빠른 적응"</b>입니다. 메타학습으로 Pixel AUROC가 2~7%p, Pixel F1이 0.09~0.16 올랐고, 적응은 10초 이내입니다.</li>
+    <li><b>wood는 정상 2장만으로 위치 정확도 1위</b>입니다. 정상 247장 전체로 학습한 PatchCore(0.931)보다 높습니다.</li>
+    <li><b>전이 문제는 정상 몇 장으로 해결됩니다.</b> tile에 wood 모델을 그대로 쓰면 0.797이지만, tile 정상 2장으로 적응하면 0.98 이상입니다. Weflo 실데이터처럼 새 표면이 생겨도 정상 사진 몇 장으로 시작할 수 있습니다.</li>
+    <li><b>한계</b>: tile에서는 PatchCore 2장이 모든 지표에서 더 높습니다. 그래서 "메타러닝이 모든 방법을 이긴다"가 아니라 "같은 구조에서 메타학습이 위치 탐지를 일관되게 개선한다"로 주장합니다.</li>
+    <li><b>논문 대비</b>: 논문 Image AUROC(K=2)는 tile 0.943, wood 0.992이고, 테스트 누수를 없앤 이번 결과는 0.982, 0.985입니다.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>5. 지도학습 비교군: ResNet-18</h2>
+  <div class="box">
+    <table>
+      <thead><tr><th>평가 방식</th><th>Image AUROC</th><th>Pixel AUROC</th><th>비고</th></tr></thead>
+      <tbody>
+        <tr><td>5-fold 교차검증 (같은 테스트 79장)</td><td class="n best">1.000</td><td class="n">0.878</td><td>결함 라벨 약 48장 사용</td></tr>
+        <tr><td>처음 보는 결함 (LODO) 평균</td><td class="n">0.986</td><td class="n">0.849</td><td>color·liquid는 확률 0.5 기준 절반만 검출</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <ul>
+    <li>결함 판별은 지도학습이 가장 정확하지만, 위치 정확도는 FastFlow(0.957)·PatchCore(0.931)보다 낮습니다.</li>
+    <li>처음 보는 결함을 절반 놓친 결과는 결함 데이터 확보가 불확실한 Weflo 환경에서 비지도 방식이 필요한 근거입니다.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>6. 경량화 확장 준비</h2>
+  <ul>
+    <li><code>src/compression/pruning.py</code>: 비구조적 pruning 동작 확인. 속도·크기 이득이 나는 구조적 pruning은 추후 구현 예정입니다.</li>
+    <li><code>src/compression/lora.py</code>: LoRA 주입·병합 동작 확인. LoRA는 추론 경량화가 아니라 학습·적응 비용 경량화로 분류했습니다.</li>
+  </ul>
+</section>
+
+<section class="note">
+  <h2>결과를 쓸 때 주의할 점</h2>
+  <ul>
+    <li><b>F1은 낙관적인 값</b>: 검증셋이 테스트셋과 같아 임계값이 테스트셋 기준으로 정해졌습니다. 비교는 AUROC 위주로 했습니다.</li>
+    <li><b>단축 학습</b>: FastFlow 50/500에폭, RD 20/200에폭, EfficientAD 1,000/70,000스텝입니다.</li>
+    <li><b>메타러닝 조건</b>: 시드 3개, 입력 크기는 RegAD 224·PatchCore 256·WinCLIP 240으로 각 논문 설정을 따랐습니다. 메타학습 모델은 K=2로만 학습해 K=4·8에도 그대로 썼습니다.</li>
+    <li><b>코드 공유</b>: 지도학습·메타러닝 코드는 아직 GitHub에 커밋하지 않았습니다.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>7. 다음 주 계획</h2>
+  <ul class="check">
+    <li>경량화 실험: 백본 교체(WideResNet-50 → ResNet-18 → MobileNetV3), PatchCore coreset 축소</li>
+    <li>메타러닝 전후 히트맵 비교 시각화</li>
+    <li>팀 회의에서 최종 카테고리(wood/tile)와 메인 모델 확정</li>
+    <li>메타러닝 실험 확장 여부 결정 (K=4·8 별도 학습, metal_nut 등 다른 카테고리)</li>
+    <li>이번 주 코드와 지표 GitHub 커밋</li>
+  </ul>
+</section>
+
+</div>

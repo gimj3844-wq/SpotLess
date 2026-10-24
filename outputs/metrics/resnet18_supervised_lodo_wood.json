@@ -1,0 +1,41 @@
+{
+  "model": "ResNet18 supervised (binary classifier + Grad-CAM)",
+  "backbone": "resnet18",
+  "category": "wood",
+  "protocol": "leave-one-defect-type-out: 결함 유형 하나를 학습에서 제외하고 test/good + 그 유형으로 평가",
+  "epochs": 20,
+  "accelerator": "mps",
+  "fit_seconds": 673.3,
+  "per_unseen_type": {
+    "color": {
+      "image_AUROC": 0.9934,
+      "pixel_AUROC": 0.9013,
+      "detected_at_0.5": "4/8"
+    },
+    "combined": {
+      "image_AUROC": 1.0,
+      "pixel_AUROC": 0.9425,
+      "detected_at_0.5": "11/11"
+    },
+    "hole": {
+      "image_AUROC": 1.0,
+      "pixel_AUROC": 0.8674,
+      "detected_at_0.5": "8/10"
+    },
+    "liquid": {
+      "image_AUROC": 0.9368,
+      "pixel_AUROC": 0.7064,
+      "detected_at_0.5": "5/10"
+    },
+    "scratch": {
+      "image_AUROC": 0.9975,
+      "pixel_AUROC": 0.8249,
+      "detected_at_0.5": "19/21"
+    }
+  },
+  "seed": 42,
+  "metrics": {
+    "image_AUROC": 0.9855,
+    "pixel_AUROC": 0.8485
+  }
+}

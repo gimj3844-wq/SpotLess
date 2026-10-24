@@ -1,0 +1,420 @@
+{
+  "target": "wood",
+  "shot": 8,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "protocol": "대상 카테고리 train/good에서 seed별로 K장을 뽑아 적응, 대상 테스트셋 전체로 평가. 모든 방법이 같은 support를 사용. F1은 테스트셋 기준 adaptive 임계값.",
+  "test_images": 79,
+  "methods": {
+    "regad_meta": {
+      "mean": {
+        "image_AUROC": 0.988,
+        "image_F1Score": 0.9756,
+        "pixel_AUROC": 0.955,
+        "pixel_F1Score": 0.5138,
+        "adapt_and_test_seconds": 9.7667,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0035,
+        "image_F1Score": 0.0,
+        "pixel_AUROC": 0.0004,
+        "pixel_F1Score": 0.0015,
+        "adapt_and_test_seconds": 0.4497,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.9929823875427246,
+          "image_F1Score": 0.9756097793579102,
+          "pixel_AUROC": 0.9545034766197205,
+          "pixel_F1Score": 0.513770580291748,
+          "adapt_and_test_seconds": 9.4,
+          "seed": 0,
+          "support": [
+            "004.png",
+            "010.png",
+            "018.png",
+            "065.png",
+            "075.png",
+            "123.png",
+            "153.png",
+            "204.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9850876927375793,
+          "image_F1Score": 0.9756097793579102,
+          "pixel_AUROC": 0.9551120400428772,
+          "pixel_F1Score": 0.5157018899917603,
+          "adapt_and_test_seconds": 10.4,
+          "seed": 1,
+          "support": [
+            "008.png",
+            "035.png",
+            "113.png",
+            "123.png",
+            "182.png",
+            "202.png",
+            "230.png",
+            "234.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9859648942947388,
+          "image_F1Score": 0.9756097793579102,
+          "pixel_AUROC": 0.9554408192634583,
+          "pixel_F1Score": 0.5119113922119141,
+          "adapt_and_test_seconds": 9.5,
+          "seed": 2,
+          "support": [
+            "022.png",
+            "026.png",
+            "063.png",
+            "072.png",
+            "100.png",
+            "111.png",
+            "199.png",
+            "201.png"
+          ]
+        }
+      ],
+      "checkpoint": "results/RegAD/wood/k2/model.pt"
+    },
+    "regad_nometa": {
+      "mean": {
+        "image_AUROC": 0.9936,
+        "image_F1Score": 0.9831,
+        "pixel_AUROC": 0.933,
+        "pixel_F1Score": 0.4222,
+        "adapt_and_test_seconds": 10.8667,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0004,
+        "image_F1Score": 0.0,
+        "pixel_AUROC": 0.0009,
+        "pixel_F1Score": 0.0032,
+        "adapt_and_test_seconds": 0.3682,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.9929824471473694,
+          "image_F1Score": 0.9830508232116699,
+          "pixel_AUROC": 0.9323161840438843,
+          "pixel_F1Score": 0.41992008686065674,
+          "adapt_and_test_seconds": 11.3,
+          "seed": 0,
+          "support": [
+            "004.png",
+            "010.png",
+            "018.png",
+            "065.png",
+            "075.png",
+            "123.png",
+            "153.png",
+            "204.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.993859589099884,
+          "image_F1Score": 0.9830508232116699,
+          "pixel_AUROC": 0.934304416179657,
+          "pixel_F1Score": 0.4267638325691223,
+          "adapt_and_test_seconds": 10.4,
+          "seed": 1,
+          "support": [
+            "008.png",
+            "035.png",
+            "113.png",
+            "123.png",
+            "182.png",
+            "202.png",
+            "230.png",
+            "234.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.993859589099884,
+          "image_F1Score": 0.9830508232116699,
+          "pixel_AUROC": 0.9323738813400269,
+          "pixel_F1Score": 0.42000213265419006,
+          "adapt_and_test_seconds": 10.9,
+          "seed": 2,
+          "support": [
+            "022.png",
+            "026.png",
+            "063.png",
+            "072.png",
+            "100.png",
+            "111.png",
+            "199.png",
+            "201.png"
+          ]
+        }
+      ]
+    },
+    "padim_kshot": {
+      "mean": {
+        "image_AUROC": 0.9813,
+        "image_F1Score": 0.9585,
+        "pixel_AUROC": 0.9232,
+        "pixel_F1Score": 0.4432,
+        "adapt_and_test_seconds": 11.0333,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0058,
+        "image_F1Score": 0.0062,
+        "pixel_AUROC": 0.0041,
+        "pixel_F1Score": 0.0094,
+        "adapt_and_test_seconds": 0.8957,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.9736842513084412,
+          "image_F1Score": 0.9508196711540222,
+          "pixel_AUROC": 0.9177917242050171,
+          "pixel_F1Score": 0.4304875135421753,
+          "adapt_and_test_seconds": 12.3,
+          "seed": 0,
+          "support": [
+            "004.png",
+            "010.png",
+            "018.png",
+            "065.png",
+            "075.png",
+            "123.png",
+            "153.png",
+            "204.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9877192378044128,
+          "image_F1Score": 0.9661017060279846,
+          "pixel_AUROC": 0.9239099025726318,
+          "pixel_F1Score": 0.44644084572792053,
+          "adapt_and_test_seconds": 10.4,
+          "seed": 1,
+          "support": [
+            "008.png",
+            "035.png",
+            "113.png",
+            "123.png",
+            "182.png",
+            "202.png",
+            "230.png",
+            "234.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9824561476707458,
+          "image_F1Score": 0.9586777091026306,
+          "pixel_AUROC": 0.9277878999710083,
+          "pixel_F1Score": 0.45278000831604004,
+          "adapt_and_test_seconds": 10.4,
+          "seed": 2,
+          "support": [
+            "022.png",
+            "026.png",
+            "063.png",
+            "072.png",
+            "100.png",
+            "111.png",
+            "199.png",
+            "201.png"
+          ]
+        }
+      ]
+    },
+    "patchcore_kshot": {
+      "mean": {
+        "image_AUROC": 0.9819,
+        "image_F1Score": 0.9583,
+        "pixel_AUROC": 0.928,
+        "pixel_F1Score": 0.4536,
+        "adapt_and_test_seconds": 31.9667,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0036,
+        "image_F1Score": 0.0065,
+        "pixel_AUROC": 0.0019,
+        "pixel_F1Score": 0.0029,
+        "adapt_and_test_seconds": 0.2055,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.9771928787231445,
+          "image_F1Score": 0.9508196711540222,
+          "pixel_AUROC": 0.9253079891204834,
+          "pixel_F1Score": 0.4516434371471405,
+          "adapt_and_test_seconds": 31.7,
+          "seed": 0,
+          "support": [
+            "004.png",
+            "010.png",
+            "018.png",
+            "065.png",
+            "075.png",
+            "123.png",
+            "153.png",
+            "204.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9824561476707458,
+          "image_F1Score": 0.9572649598121643,
+          "pixel_AUROC": 0.9292402267456055,
+          "pixel_F1Score": 0.45148295164108276,
+          "adapt_and_test_seconds": 32.0,
+          "seed": 1,
+          "support": [
+            "008.png",
+            "035.png",
+            "113.png",
+            "123.png",
+            "182.png",
+            "202.png",
+            "230.png",
+            "234.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9859648942947388,
+          "image_F1Score": 0.9666666388511658,
+          "pixel_AUROC": 0.9295498132705688,
+          "pixel_F1Score": 0.4577576816082001,
+          "adapt_and_test_seconds": 32.2,
+          "seed": 2,
+          "support": [
+            "022.png",
+            "026.png",
+            "063.png",
+            "072.png",
+            "100.png",
+            "111.png",
+            "199.png",
+            "201.png"
+          ]
+        }
+      ]
+    },
+    "winclip_kshot": {
+      "mean": {
+        "image_AUROC": 0.995,
+        "image_F1Score": 0.9745,
+        "pixel_AUROC": 0.9388,
+        "pixel_F1Score": 0.5659,
+        "adapt_and_test_seconds": 215.3333,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0004,
+        "image_F1Score": 0.0002,
+        "pixel_AUROC": 0.0016,
+        "pixel_F1Score": 0.0034,
+        "adapt_and_test_seconds": 2.0155,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.9947367906570435,
+          "image_F1Score": 0.9743589758872986,
+          "pixel_AUROC": 0.9410896301269531,
+          "pixel_F1Score": 0.5659281611442566,
+          "adapt_and_test_seconds": 216.0,
+          "seed": 0,
+          "support": [
+            "004.png",
+            "010.png",
+            "018.png",
+            "065.png",
+            "075.png",
+            "123.png",
+            "153.png",
+            "204.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9947367906570435,
+          "image_F1Score": 0.9747899174690247,
+          "pixel_AUROC": 0.9379910230636597,
+          "pixel_F1Score": 0.5700696110725403,
+          "adapt_and_test_seconds": 212.6,
+          "seed": 1,
+          "support": [
+            "008.png",
+            "035.png",
+            "113.png",
+            "123.png",
+            "182.png",
+            "202.png",
+            "230.png",
+            "234.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9956139922142029,
+          "image_F1Score": 0.9743589758872986,
+          "pixel_AUROC": 0.9373375773429871,
+          "pixel_F1Score": 0.5616511106491089,
+          "adapt_and_test_seconds": 217.4,
+          "seed": 2,
+          "support": [
+            "022.png",
+            "026.png",
+            "063.png",
+            "072.png",
+            "100.png",
+            "111.png",
+            "199.png",
+            "201.png"
+          ]
+        }
+      ]
+    }
+  },
+  "reference": {
+    "full_data_247": {
+      "patchcore_wood": {
+        "image_AUROC": 0.9851,
+        "image_F1Score": 0.958,
+        "pixel_AUROC": 0.9314,
+        "pixel_F1Score": 0.4669
+      },
+      "padim_wood": {
+        "image_AUROC": 0.9807,
+        "image_F1Score": 0.9587,
+        "pixel_AUROC": 0.9145,
+        "pixel_F1Score": 0.4016
+      },
+      "fastflow_wood": {
+        "image_AUROC": 0.9965,
+        "image_F1Score": 0.9831,
+        "pixel_AUROC": 0.9569,
+        "pixel_F1Score": 0.5873
+      },
+      "reverse_distillation_wood": {
+        "image_AUROC": 0.8605,
+        "image_F1Score": 0.9016,
+        "pixel_AUROC": 0.8737,
+        "pixel_F1Score": 0.3745
+      }
+    },
+    "winclip_zero_shot": {
+      "winclip_wood": {
+        "image_AUROC": 0.9763,
+        "image_F1Score": 0.944,
+        "pixel_AUROC": 0.851,
+        "pixel_F1Score": 0.354
+      }
+    }
+  }
+}
