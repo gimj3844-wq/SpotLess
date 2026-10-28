@@ -97,6 +97,9 @@ def read_metric_files(*, transfer: bool = False) -> list[dict]:
         return rows
 
     for path in sorted(METRICS_DIR.glob("*.json")):
+        # PatchCore compression variants are compared in the trade-off guide, not the six-model baseline chart.
+        if path.name.startswith("compression_"):
+            continue
         try:
             data = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError):
