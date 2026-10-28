@@ -1,0 +1,37 @@
+{
+  "model": "Patchcore",
+  "category": "wood",
+  "backbone": "mobilenetv3_large_100",
+  "layers": [
+    "blocks.2",
+    "blocks.4"
+  ],
+  "coreset_sampling_ratio": 0.01,
+  "accelerator": "mps",
+  "metrics": {
+    "image_AUROC": 0.9816,
+    "image_F1Score": 0.9667,
+    "pixel_AUROC": 0.9488,
+    "pixel_F1Score": 0.4944
+  },
+  "error_rates": {
+    "false_positive_rate": 0.1053,
+    "false_negative_rate": 0.0333,
+    "n_normal": 19,
+    "n_defect": 60
+  },
+  "size": {
+    "memory_bank_rows": 2529,
+    "memory_bank_dim": 152,
+    "memory_bank_MB": 1.47,
+    "backbone_params_M": 2.97,
+    "backbone_MB": 11.34,
+    "state_dict_MB": 13.02
+  },
+  "latency_ms": {
+    "mps": 20.2,
+    "cpu_1thread": 103.3
+  },
+  "fit_seconds": 273.2,
+  "note": "F1·오인식률 임계값은 테스트셋 기준(낙관적). 속도는 전처리 제외, 256x256 1장 중앙값"
+}

@@ -1,0 +1,15 @@
+{
+  "model": "resnet18_supervised",
+  "category": "wood",
+  "note": "5-fold 모델은 저장하지 않아 같은 구조로 속도·크기만 측정. 오인식률은 resnet18_supervised_wood.json 참고",
+  "input_size": 256,
+  "size": {
+    "params_M": 11.18,
+    "state_dict_MB": 42.71
+  },
+  "latency_ms": {
+    "mps": 4.5,
+    "cpu_1thread": 32.2
+  },
+  "note_common": "속도는 전처리 제외 1장 중앙값, 오인식률 임계값은 테스트셋 기준(낙관적)"
+}

@@ -1,0 +1,21 @@
+{
+  "model": "patchcore",
+  "category": "wood",
+  "checkpoint": "results/Patchcore/MVTecAD/wood/v1/weights/lightning/model.ckpt",
+  "input_size": 256,
+  "error_rates": {
+    "false_positive_rate": 0.1053,
+    "false_negative_rate": 0.05,
+    "n_normal": 19,
+    "n_defect": 60
+  },
+  "size": {
+    "params_M": 24.86,
+    "state_dict_MB": 243.29
+  },
+  "latency_ms": {
+    "mps": 203.5,
+    "cpu_1thread": 377.1
+  },
+  "note_common": "속도는 전처리 제외 1장 중앙값, 오인식률 임계값은 테스트셋 기준(낙관적)"
+}

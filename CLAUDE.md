@@ -157,6 +157,15 @@ SpotLess/
 - **주의**: torchmetrics AUROC/F1은 0~1 밖 점수에 sigmoid를 씌우므로, 거리 기반 점수는 min-max 정규화 후 넣을 것
 - 결과 요약: 메타학습은 두 카테고리 모두 Pixel AUROC를 2~7%p 올림(tile 0.874→0.943, K=2). 단, tile은 PatchCore K-shot이 정상 2장만으로 Image AUROC 1.000이라 전체 최고는 아님
 
+## 경량화 1단계: 백본 교체 × coreset 축소 (10주차 중간보고)
+
+- `src/compression/backbone_coreset.py`: PatchCore 백본 3종(WRN-50·ResNet-18·MobileNetV3-Large) × coreset 10/5/1% → `outputs/metrics/compression_patchcore_<백본>_cs<비율>_wood.json`. 층은 해상도를 맞춰 ResNet `layer2·layer3`, MobileNetV3 `blocks.2·blocks.4`
+- `src/evaluation/benchmark_models.py`: 기존 wood 체크포인트를 재학습 없이 불러와 속도(MPS·CPU 1스레드, 전처리 제외 1장 중앙값)·크기(state_dict)·FPR/FNR 측정 → `benchmark_<모델>_wood.json`. RegAD는 적응(support 특징+가우시안 추정)과 1장 추론을 나눠 잼
+- 그림·표: `python src/visualization/tradeoff_figure.py` → `outputs/figures/tradeoff_wood.png`, `outputs/metrics/tradeoff_summary_wood.csv`
+- coreset 선택(greedy k-center)이 학습 시간 대부분: 10%는 MPS에서 약 35분, 1%는 약 5분. **덮개를 닫으면 caffeinate로도 잠자기를 막지 못하므로** 긴 실행은 전원 연결·덮개 열기
+- anomalib 체크포인트는 PyTorch 2.6+에서 `load_from_checkpoint(..., weights_only=False)`로 열어야 함 (직접 학습한 파일만)
+- 결과 요약: coreset 1%로 줄여도 Image AUROC 유지(0.98~0.99). MobileNetV3가 Pixel AUROC 최고(0.949)이면서 13MB. FPR은 정상 테스트 19장뿐이라 1장 = 0.053 차이이므로 참고용
+
 ## 작업 시 참고 사항
 
 - 코드 작성 시 위 증강 방침·폴더 구조·카테고리 결정을 기본값으로 따를 것

@@ -1,0 +1,17 @@
+﻿name,group,image_AUROC,pixel_AUROC,FPR,FNR,size_MB,mps_ms,cpu1_ms
+PatchCore MobileNetV3 1%,PatchCore · MobileNetV3,0.9816,0.9488,0.1053,0.0333,13.02,20.2,103.3
+PatchCore MobileNetV3 5%,PatchCore · MobileNetV3,0.9886,0.9476,0.0526,0.0333,18.88,43.6,124.5
+PatchCore MobileNetV3 10%,PatchCore · MobileNetV3,0.9877,0.9468,0.1053,0.0333,26.22,67.3,160.2
+PatchCore ResNet-18 1%,PatchCore · ResNet-18,0.9921,0.9119,0.0,0.05,14.38,14.1,98.3
+PatchCore ResNet-18 5%,PatchCore · ResNet-18,0.986,0.9171,0.1579,0.0167,29.2,45.7,134.4
+PatchCore ResNet-18 10%,PatchCore · ResNet-18,0.9886,0.9166,0.1579,0.0333,47.72,76.1,174.4
+PatchCore WRN-50 1%,PatchCore · WRN-50,0.9912,0.93,0.0526,0.05,109.91,51.9,179.7
+PatchCore WRN-50 5%,PatchCore · WRN-50,0.9851,0.9322,0.0526,0.0667,169.19,104.1,258.6
+PatchCore WRN-50 10%,PatchCore · WRN-50,0.9868,0.9323,0.1579,0.0333,243.29,172.1,358.9
+FastFlow,다른 모델,0.9965,0.9569,0.0,0.0167,29.37,12.0,64.7
+PaDiM,다른 모델,0.9807,0.9145,0.1579,0.0167,168.48,8.9,111.0
+EfficientAD,다른 모델,0.986,0.7782,0.6316,0.0,30.76,116.3,307.6
+RD,다른 모델,0.8605,0.8737,0.3684,0.0833,340.1,136.4,300.0
+WinCLIP,다른 모델,0.9763,0.851,0.3158,0.0167,795.01,1173.6,1998.6
+RegAD (K=2),다른 모델,0.9854,0.9504,0.1579,0.0167,2434.5,90.6,104.8
+지도학습 ResNet-18,다른 모델,1.0,0.8776,,,42.71,4.5,32.2

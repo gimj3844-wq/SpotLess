@@ -1,0 +1,38 @@
+{
+  "model": "regad",
+  "category": "wood",
+  "checkpoint": "results/RegAD/wood/k2/model.pt",
+  "input_size": 224,
+  "shot": 2,
+  "support": [
+    "157.png",
+    "209.png"
+  ],
+  "latency_ms": {
+    "mps": {
+      "adapt_support_features": 711.9,
+      "adapt_gaussian_fit": 5047.5,
+      "adapt_total": 5759.4,
+      "per_image": 90.6
+    },
+    "cpu_1thread": {
+      "adapt_support_features": 3150.4,
+      "adapt_gaussian_fit": 6511.8,
+      "adapt_total": 9662.2,
+      "per_image": 104.8
+    }
+  },
+  "error_rates": {
+    "false_positive_rate": 0.1579,
+    "false_negative_rate": 0.0167,
+    "n_normal": 19,
+    "n_defect": 60
+  },
+  "size": {
+    "params_M": 7.36,
+    "network_MB": 28.13,
+    "gaussian_stats_MB": 2406.4,
+    "state_dict_MB": 2434.5
+  },
+  "note_common": "속도는 전처리 제외 1장 중앙값, 오인식률 임계값은 테스트셋 기준(낙관적)"
+}

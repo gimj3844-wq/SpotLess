@@ -1,0 +1,21 @@
+{
+  "model": "winclip",
+  "category": "wood",
+  "checkpoint": "results/WinClip/MVTecAD/wood/v0/weights/lightning/model.ckpt",
+  "input_size": 240,
+  "error_rates": {
+    "false_positive_rate": 0.3158,
+    "false_negative_rate": 0.0167,
+    "n_normal": 19,
+    "n_defect": 60
+  },
+  "size": {
+    "params_M": 208.38,
+    "state_dict_MB": 795.01
+  },
+  "latency_ms": {
+    "mps": 1173.6,
+    "cpu_1thread": 1998.6
+  },
+  "note_common": "속도는 전처리 제외 1장 중앙값, 오인식률 임계값은 테스트셋 기준(낙관적)"
+}

@@ -1,0 +1,21 @@
+{
+  "model": "fastflow",
+  "category": "wood",
+  "checkpoint": "results/Fastflow/MVTecAD/wood/v0/weights/lightning/model.ckpt",
+  "input_size": 256,
+  "error_rates": {
+    "false_positive_rate": 0.0,
+    "false_negative_rate": 0.0167,
+    "n_normal": 19,
+    "n_defect": 60
+  },
+  "size": {
+    "params_M": 7.67,
+    "state_dict_MB": 29.37
+  },
+  "latency_ms": {
+    "mps": 12.0,
+    "cpu_1thread": 64.7
+  },
+  "note_common": "속도는 전처리 제외 1장 중앙값, 오인식률 임계값은 테스트셋 기준(낙관적)"
+}
