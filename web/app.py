@@ -302,6 +302,34 @@ def render_model_comparison() -> None:
         table_rows.append(entry)
     st.dataframe(pd.DataFrame(table_rows).set_index("모델").style.format("{:.4f}"), use_container_width=True)
 
+    st.markdown("#### 검사 목적에 따른 모델 선택")
+    st.caption("wood 실험 결과를 바탕으로 한 참고 안내입니다. 사용 환경과 검사 기준에 따라 적합한 모델은 달라질 수 있습니다.")
+
+    tradeoff_path = METRICS_DIR / "tradeoff_summary_wood.csv"
+    if tradeoff_path.exists():
+        tradeoff_df = pd.read_csv(tradeoff_path)
+        fastflow_rows = tradeoff_df.loc[tradeoff_df["name"] == "FastFlow"]
+        lightweight_rows = tradeoff_df.loc[tradeoff_df["name"] == "PatchCore MobileNetV3 1%"]
+        if not fastflow_rows.empty and not lightweight_rows.empty:
+            fastflow = fastflow_rows.iloc[0]
+            lightweight = lightweight_rows.iloc[0]
+            guide_cols = st.columns(2)
+            with guide_cols[0]:
+                st.markdown("**결함 위치 성능 우선 · FastFlow**")
+                st.metric("wood 픽셀 AUROC", f"{fastflow['pixel_AUROC']:.3f}")
+                st.caption(f"모델 크기 {fastflow['size_MB']:.1f} MB · CPU 1스레드 {fastflow['cpu1_ms']:.0f} ms/장")
+                st.write("현재 wood 실험에서 픽셀 AUROC가 가장 높습니다. 다만 50/500 에폭으로 단축 학습한 결과입니다.")
+            with guide_cols[1]:
+                st.markdown("**가벼운 실행 우선 · 경량 PatchCore**")
+                st.metric("MobileNetV3 · coreset 1% 픽셀 AUROC", f"{lightweight['pixel_AUROC']:.3f}")
+                st.caption(f"모델 크기 {lightweight['size_MB']:.1f} MB · CPU 1스레드 {lightweight['cpu1_ms']:.0f} ms/장")
+                st.write("기본 PatchCore(WRN-50 · coreset 10%)보다 약 19배 작고, CPU 1스레드 기준 약 3.5배 빠릅니다.")
+        else:
+            st.info("모델 선택 안내에 필요한 FastFlow 또는 경량 PatchCore 결과를 찾지 못했습니다.")
+    else:
+        st.info("모델 선택 안내 자료(tradeoff_summary_wood.csv)를 찾지 못했습니다.")
+    st.caption("모든 수치는 MVTec AD wood 평가 기준입니다. CPU 시간은 실제 현장 장비가 아닌 1스레드 추정치이며, 실제 검사 환경에서 다시 확인해야 합니다.")
+
     setup_df = pd.DataFrame(
         [
             {
