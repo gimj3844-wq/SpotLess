@@ -108,7 +108,8 @@ def read_metric_files(*, transfer: bool = False) -> list[dict]:
         if transfer:
             if data.get("source_category") != "wood" or data.get("target_category") != "tile":
                 continue
-        elif data.get("category") != "wood":
+        elif data.get("category") != "wood" or "supervised" in str(data.get("model", "")).lower():
+            # Keep supervised classifiers out of the unsupervised anomaly-detection comparison.
             continue
 
         stem = path.name.split("_")[0].lower()
@@ -126,6 +127,22 @@ def read_metric_files(*, transfer: bool = False) -> list[dict]:
         rows.append(row)
 
     return sorted(rows, key=lambda row: MODEL_ORDER.index(row["모델"]) if row["모델"] in MODEL_ORDER else 99)
+
+
+def read_supervised_wood_results() -> dict[str, dict]:
+    """Read labeled ResNet results separately from unsupervised model metrics."""
+    results = {}
+    for filename in ("resnet18_supervised_wood.json", "resnet18_supervised_lodo_wood.json"):
+        path = METRICS_DIR / filename
+        if not path.exists():
+            continue
+        try:
+            data = json.loads(path.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            continue
+        if data.get("category") == "wood" and "supervised" in str(data.get("model", "")).lower():
+            results[filename] = data
+    return results
 
 
 def seconds_label(value) -> str:
@@ -301,9 +318,62 @@ def render_model_comparison() -> None:
         st.dataframe(setup_df.set_index("모델"), use_container_width=True)
 
     st.info(
-        "표의 수치는 현재 저장된 평가 결과입니다. "
+        "표의 수치는 현재 저장된 비지도 이상 탐지 모델 평가 결과입니다. "
         "특히 EfficientAD는 1,000스텝 결과이며, 모델마다 학습 설정과 실행 장치가 달라 "
         "완전히 동일한 조건의 비교는 아닙니다."
+    )
+
+    st.markdown("#### 지도학습 기준선 · 별도 실험")
+    st.caption(
+        "ResNet18 분류기는 결함 라벨을 학습에 사용하므로 비지도 이상 탐지 모델과 학습 조건이 다릅니다. "
+        "따라서 위 6종 성능표·그래프의 순위 계산에 포함하지 않고, 별도 기준선으로 확인합니다."
+    )
+    supervised_results = read_supervised_wood_results()
+    supervised_cv = supervised_results.get("resnet18_supervised_wood.json")
+    supervised_lodo = supervised_results.get("resnet18_supervised_lodo_wood.json")
+    if supervised_cv:
+        st.markdown("**ResNet18 · 지도 이진 분류 · 5-fold 교차검증**")
+        st.caption(
+            f"평가 프로토콜: {supervised_cv.get('protocol', '기록 없음')} · "
+            f"학습 epoch: {supervised_cv.get('epochs', '기록 없음')} · "
+            f"기록된 학습 시간: {seconds_label(supervised_cv.get('fit_seconds'))}"
+        )
+        metrics = supervised_cv.get("metrics", {})
+        metric_cols = st.columns(4)
+        for col, key, label in zip(
+            metric_cols,
+            ("image_AUROC", "image_F1Score", "pixel_AUROC", "pixel_F1Score"),
+            ("이미지 AUROC", "이미지 F1", "픽셀 AUROC", "픽셀 F1"),
+        ):
+            if key in metrics:
+                col.metric(label, f"{float(metrics[key]):.4f}")
+        if "image_F1Score_at_0.5" in metrics:
+            st.caption(f"참고 · 확률 임계값 0.5 기준 이미지 F1: {float(metrics['image_F1Score_at_0.5']):.4f}")
+    if supervised_lodo:
+        with st.expander("결함 유형을 하나씩 제외한 평가 (LODO)", expanded=False):
+            st.caption(supervised_lodo.get("protocol", ""))
+            per_type = supervised_lodo.get("per_unseen_type", {})
+            if per_type:
+                lodo_rows = [
+                    {
+                        "학습에서 제외한 결함 유형": defect,
+                        "이미지 AUROC": values.get("image_AUROC"),
+                        "픽셀 AUROC": values.get("pixel_AUROC"),
+                        "확률 0.5에서 검출": values.get("detected_at_0.5", "기록 없음"),
+                    }
+                    for defect, values in per_type.items()
+                ]
+                st.dataframe(
+                    pd.DataFrame(lodo_rows).set_index("학습에서 제외한 결함 유형").style.format(
+                        {"이미지 AUROC": "{:.4f}", "픽셀 AUROC": "{:.4f}"}
+                    ),
+                    use_container_width=True,
+                )
+    if not supervised_results:
+        st.info("저장된 지도학습 ResNet 결과 파일이 없습니다.")
+    st.warning(
+        "지도학습 결과는 결함 라벨 활용과 별도의 평가 프로토콜을 사용하므로, "
+        "비지도 6종 모델의 공통 평가 순위에 직접 합쳐 해석하지 않습니다."
     )
 
     st.markdown("#### 결함 이미지 결과 비교")
@@ -484,6 +554,9 @@ def render_model_guide() -> None:
             )
         else:
             st.info("현재 저장된 tile 전이 결과가 없습니다.")
+
+    render_fewshot_experiment()
+
     st.markdown("#### 이번 wood 결과에서 읽을 수 있는 점")
     fastflow = rows_by_name.get("FastFlow")
     patchcore = rows_by_name.get("PatchCore")
@@ -520,14 +593,139 @@ def render_model_guide() -> None:
             image_cols[1].image(str(augment_path), caption="학습 데이터 증강 예시", use_container_width=True)
 
 
+def render_fewshot_experiment() -> None:
+    """Show the saved RegAD few-shot experiment; this does not run inference."""
+    st.markdown("#### 소량 정상 이미지 적응 실험 · RegAD")
+    st.caption(
+        "대상 표면의 정상 이미지 K장으로 모델을 적응시킨 뒤 전체 테스트셋에서 평가한 저장 결과입니다. "
+        "메타학습 사전학습의 효과와 적응 데이터 수에 따른 변화를 확인할 수 있습니다."
+    )
+
+    controls = st.columns(2)
+    category_label = controls[0].selectbox(
+        "대상 표면", ["tile", "wood"], format_func=lambda x: "타일 (tile)" if x == "tile" else "목재 (wood)", key="fewshot_category"
+    )
+    shot = controls[1].selectbox("적응에 사용한 정상 이미지 수 (K)", [2, 4, 8], key="fewshot_shot")
+    metric_path = PROJECT_ROOT / "outputs" / "metrics" / f"metalearning_fewshot_{category_label}_k{shot}.json"
+    figure_path = PROJECT_ROOT / "outputs" / "figures" / f"regad_meta_vs_nometa_{category_label}.png"
+    support_path = PROJECT_ROOT / "outputs" / "figures" / f"regad_support_{category_label}.png"
+
+    if not metric_path.exists():
+        st.info(f"저장된 {category_label} K={shot} 결과 파일을 찾지 못했습니다.")
+        return
+
+    result = json.loads(metric_path.read_text(encoding="utf-8"))
+    methods = result.get("methods", {})
+    meta = methods.get("regad_meta", {})
+    no_meta = methods.get("regad_nometa", {})
+    if not meta.get("mean"):
+        st.warning("결과 파일에 RegAD 점수가 없습니다.")
+        return
+
+    st.caption(
+        f"평가 대상: {result.get('test_images', '—')}장 · seed {len(result.get('seeds', []))}회 평균 ± 표준편차"
+    )
+    mean, std = meta["mean"], meta.get("std", {})
+    metric_cols = st.columns(4)
+    for col, key, label in zip(
+        metric_cols,
+        ("image_AUROC", "image_F1Score", "pixel_AUROC", "pixel_F1Score"),
+        ("이미지 AUROC", "이미지 F1", "픽셀 AUROC", "픽셀 F1"),
+    ):
+        value = float(mean.get(key, 0))
+        deviation = float(std.get(key, 0))
+        col.metric(label, f"{value:.4f}", delta=f"± {deviation:.4f}", delta_color="off")
+
+    if no_meta.get("mean"):
+        meta_auroc = float(mean.get("pixel_AUROC", 0))
+        no_meta_auroc = float(no_meta["mean"].get("pixel_AUROC", 0))
+        st.write(
+            f"**메타학습 유무 비교:** 픽셀 AUROC는 메타학습 적용 시 {meta_auroc:.4f}, "
+            f"미적용 시 {no_meta_auroc:.4f}입니다 (차이 {meta_auroc - no_meta_auroc:+.4f})."
+        )
+
+    curve_rows = []
+    for k in (2, 4, 8):
+        path = PROJECT_ROOT / "outputs" / "metrics" / f"metalearning_fewshot_{category_label}_k{k}.json"
+        if not path.exists():
+            continue
+        data = json.loads(path.read_text(encoding="utf-8"))
+        for method_key, method_label in (("regad_meta", "메타학습 적용"), ("regad_nometa", "메타학습 미적용")):
+            item = data.get("methods", {}).get(method_key, {}).get("mean", {})
+            if item:
+                curve_rows.append({
+                    "정상 적응 이미지 수": k,
+                    "방식": method_label,
+                    "이미지 AUROC": item.get("image_AUROC"),
+                    "픽셀 AUROC": item.get("pixel_AUROC"),
+                })
+    if curve_rows:
+        chart_data = pd.DataFrame(curve_rows)
+        st.markdown("**K에 따른 AUROC 변화**")
+        chart_tab_image, chart_tab_pixel = st.tabs(["이미지 AUROC", "픽셀 AUROC"])
+        with chart_tab_image:
+            st.line_chart(chart_data, x="정상 적응 이미지 수", y="이미지 AUROC", color="방식")
+        with chart_tab_pixel:
+            st.line_chart(chart_data, x="정상 적응 이미지 수", y="픽셀 AUROC", color="방식")
+
+    baseline_rows = []
+    for method_key, method_label in (
+        ("regad_meta", "RegAD · 메타학습 적용"),
+        ("regad_nometa", "RegAD · 메타학습 미적용"),
+        ("padim_kshot", "PaDiM K-shot"),
+        ("patchcore_kshot", "PatchCore K-shot"),
+        ("winclip_kshot", "WinCLIP K-shot"),
+    ):
+        item = methods.get(method_key, {}).get("mean", {})
+        if item:
+            baseline_rows.append({
+                "방법": method_label,
+                "이미지 AUROC": item.get("image_AUROC"),
+                "이미지 F1": item.get("image_F1Score"),
+                "픽셀 AUROC": item.get("pixel_AUROC"),
+                "픽셀 F1": item.get("pixel_F1Score"),
+                "적응·평가 시간(초)": item.get("adapt_and_test_seconds"),
+            })
+    if baseline_rows:
+        with st.expander("같은 K 조건의 비교 방법 점수", expanded=False):
+            st.dataframe(pd.DataFrame(baseline_rows).set_index("방법").style.format("{:.4f}"), use_container_width=True)
+
+    if support_path.exists() or figure_path.exists():
+        st.markdown("**정상 적응 이미지와 메타학습 전·후 히트맵 예시 (K=2)**")
+        image_cols = st.columns(2)
+        if support_path.exists():
+            image_cols[0].image(str(support_path), caption="정상 이미지 support 예시", use_container_width=True)
+        if figure_path.exists():
+            image_cols[1].image(str(figure_path), caption="왼쪽: 메타학습 미적용 · 오른쪽: 메타학습 적용", use_container_width=True)
+
+    st.info(
+        "이 화면은 저장된 실험 결과를 보여줍니다. 새 이미지 업로드에 대한 실시간 추론은 수행하지 않습니다. "
+        "결과는 MVTec의 wood/tile 범위에 해당하며, 임의의 드론 사진 성능을 의미하지 않습니다. "
+        "3개 seed의 평균과 표준편차를 표시했습니다. F1 임계값은 테스트셋에서 정해져 낙관적으로 평가될 수 있어 "
+        "AUROC를 중심으로 해석하는 것이 적절합니다."
+    )
+
+
 st.set_page_config(page_title="SpotLess", page_icon="🔍", layout="wide")
 st.markdown(
     """
     <style>
     .stApp { background: linear-gradient(135deg, #0b1220 0%, #101a2b 100%); color: #edf4ff; }
-    .block-container { max-width: 1250px; padding-top: 2.2rem; padding-bottom: 3rem; }
+    .block-container {
+        max-width: 1250px;
+        padding-top: 4.5rem !important;
+        padding-bottom: 3rem;
+        scroll-padding-top: 5rem;
+    }
     [data-testid="stSidebar"] { background: #0e1726; border-right: 1px solid #223149; }
-    h1, h2, h3 { color: #f4f8ff; letter-spacing: -0.03em; }
+    h1, h2, h3 {
+        color: #f4f8ff;
+        letter-spacing: -0.03em;
+        scroll-margin-top: 5rem;
+    }
+    @media (max-width: 640px) {
+        .block-container { padding-top: 4rem !important; }
+    }
     [data-testid="stMetric"] { background: #142238; border: 1px solid #263a55; border-radius: 14px; padding: 14px 18px; }
     [data-testid="stFileUploader"] section { background: #121e30; border: 1px dashed #3a5873; border-radius: 14px; }
     hr { border-color: #26364d; }
