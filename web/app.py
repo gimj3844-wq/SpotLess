@@ -306,7 +306,7 @@ def render_model_comparison() -> None:
     st.dataframe(pd.DataFrame(table_rows).set_index("모델").style.format("{:.4f}"), use_container_width=True)
 
     st.markdown("#### 검사 목적에 따른 모델 선택")
-    st.caption("wood 실험 결과를 바탕으로 한 참고 안내입니다. 사용 환경과 검사 기준에 따라 적합한 모델은 달라질 수 있습니다.")
+    st.caption("wood 실험 기준의 두 후보입니다. 최종 선택은 양자화 결과까지 확인한 뒤 결정합니다.")
 
     tradeoff_path = METRICS_DIR / "tradeoff_summary_wood.csv"
     if tradeoff_path.exists():
@@ -318,21 +318,27 @@ def render_model_comparison() -> None:
             lightweight = lightweight_rows.iloc[0]
             guide_cols = st.columns(2)
             with guide_cols[0]:
-                st.markdown("**결함 위치 성능 우선 · FastFlow**")
-                st.metric("wood 픽셀 AUROC", f"{fastflow['pixel_AUROC']:.3f}")
-                st.caption(f"모델 크기 {fastflow['size_MB']:.1f} MB · CPU 1스레드 {fastflow['cpu1_ms']:.0f} ms/장")
-                st.write("현재 wood 실험에서 픽셀 AUROC가 가장 높습니다. 다만 50/500 에폭으로 단축 학습한 결과입니다.")
+                st.markdown("**위치 성능·속도 우선 · FastFlow**")
+                st.metric("Pixel AUROC", f"{fastflow['pixel_AUROC']:.3f}")
+                st.caption(f"{fastflow['size_MB']:.1f} MB · CPU 1스레드 {fastflow['cpu1_ms']:.0f} ms/장")
             with guide_cols[1]:
-                st.markdown("**가벼운 실행 우선 · 경량 PatchCore**")
-                st.metric("MobileNetV3 · coreset 1% 픽셀 AUROC", f"{lightweight['pixel_AUROC']:.3f}")
-                st.caption(f"모델 크기 {lightweight['size_MB']:.1f} MB · CPU 1스레드 {lightweight['cpu1_ms']:.0f} ms/장")
-                st.write("기본 PatchCore(WRN-50 · coreset 10%)보다 약 19배 작고, CPU 1스레드 기준 약 3.5배 빠릅니다.")
+                st.markdown("**작은 모델 크기 우선 · 경량 PatchCore**")
+                st.metric("Pixel AUROC", f"{lightweight['pixel_AUROC']:.3f}")
+                st.caption(f"{lightweight['size_MB']:.1f} MB · CPU 1스레드 {lightweight['cpu1_ms']:.0f} ms/장")
+                if float(lightweight["cpu1_ms"]) > 100:
+                    st.caption("가장 작지만 CPU 100ms 목표를 약간 넘습니다.")
         else:
-            st.info("모델 선택 안내에 필요한 FastFlow 또는 경량 PatchCore 결과를 찾지 못했습니다.")
+            st.info("모델 비교 자료를 찾지 못했습니다.")
     else:
-        st.info("모델 선택 안내 자료(tradeoff_summary_wood.csv)를 찾지 못했습니다.")
-    st.caption("모든 수치는 MVTec AD wood 평가 기준입니다. CPU 시간은 실제 현장 장비가 아닌 1스레드 추정치이며, 실제 검사 환경에서 다시 확인해야 합니다.")
+        st.info("모델 비교 자료를 찾지 못했습니다.")
 
+    st.caption("wood 실험 기준입니다. FastFlow는 50/500 에폭 단축 학습 결과이며, CPU 수치는 1스레드 측정치입니다.")
+    compression_figure = PROJECT_ROOT / "outputs" / "figures" / "compression_grid_wood.png"
+    with st.expander("경량화 조합 상세 비교"):
+        if compression_figure.exists():
+            st.image(str(compression_figure), caption="백본 3종과 coreset 3종의 wood 실험 비교입니다.", use_container_width=True)
+        else:
+            st.caption("경량화 비교 그림을 찾지 못했습니다.")
     setup_df = pd.DataFrame(
         [
             {
@@ -699,6 +705,11 @@ def render_fewshot_experiment() -> None:
         with chart_tab_pixel:
             st.line_chart(chart_data, x="정상 적응 이미지 수", y="픽셀 AUROC", color="방식")
 
+    kshot_figure = PROJECT_ROOT / "outputs" / "figures" / "metalearning_kshot.png"
+    if kshot_figure.exists():
+        with st.expander("K별 방법 비교 보기"):
+            st.image(str(kshot_figure), use_container_width=True)
+            st.caption("저장된 MVTec 실험 결과이며, 업로드한 사진에 직접 적응하는 기능은 아닙니다.")
     baseline_rows = []
     for method_key, method_label in (
         ("regad_meta", "RegAD · 메타학습 적용"),
