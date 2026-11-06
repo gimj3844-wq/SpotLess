@@ -2,7 +2,7 @@
 SpotLess - 보고서·PPT용 히트맵 비교 그림
 
 1) heatmap_models_wood.png
-   wood 결함 유형별 대표 이미지(각 유형의 000.png)에 대해 비지도 6종의 이상 히트맵을 한 장에 나란히 놓는다.
+   wood 결함 유형별 대표 이미지(각 유형의 000.png)에 대해 비지도 7종(Autoencoder 포함)의 이상 히트맵을 한 장에 나란히 놓는다.
    히트맵은 각 모델 학습 때 anomalib이 저장한 결과 이미지(results/<모델>/MVTecAD/wood/latest/images/)에서
    "Image + Anomaly Map" 칸만 잘라 쓰므로 재학습·재평가가 필요 없다. 흰 선은 정답 결함 영역.
 
@@ -44,6 +44,7 @@ plt.rcParams["axes.unicode_minus"] = False
 MODELS = [
     ("FastFlow", "Fastflow"), ("PatchCore", "Patchcore"), ("PaDiM", "Padim"),
     ("WinCLIP", "WinClip"), ("EfficientAD", "EfficientAd"), ("Reverse Distillation", "ReverseDistillation"),
+    ("Autoencoder", "Autoencoder"),
 ]
 PANEL = 256        # anomalib 결과 이미지는 256x256 칸 4개 (원본 | 정답 | 히트맵 | 예측)
 LABEL_ROWS = 48    # 각 칸 위쪽에 박힌 제목 글씨 영역은 잘라낸다 (모든 열을 같은 범위로 잘라 위치를 맞춤)

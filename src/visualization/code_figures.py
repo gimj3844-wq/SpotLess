@@ -33,6 +33,8 @@ SNIPPETS = {
     "latency": ("src/compression/backbone_coreset.py", [("@torch.no_grad()", 20)]),
     "error_rates": ("src/compression/backbone_coreset.py", [("def error_rates", 9)]),
     "regad_timing": ("src/evaluation/benchmark_models.py", [('    for device, threads in [("mps", None)', 13)]),
+    "autoencoder": ("src/models/autoencoder.py",
+                    [("    def forward(self, image", 7), ("    def training_step(self", 4)]),
 }
 
 # 어두운 에디터 테마 (VS Code Dark+ 계열)
