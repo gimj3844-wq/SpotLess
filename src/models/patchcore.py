@@ -54,7 +54,7 @@ def main() -> None:
     )
     args = parser.parse_args()
 
-    datamodule = get_wood_datamodule()
+    datamodule = get_wood_datamodule(num_workers=0)
     model = get_patchcore_model()
 
     accelerator = "mps" if torch.backends.mps.is_available() else "cpu"
@@ -103,3 +103,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

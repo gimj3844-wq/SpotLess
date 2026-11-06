@@ -48,7 +48,7 @@ def main() -> None:
     args = parser.parse_args()
 
     accelerator = setup_run()
-    datamodule = get_wood_datamodule()
+    datamodule = get_wood_datamodule(num_workers=0)
     model = get_reverse_distillation_model()
     engine = Engine(
         default_root_dir=RESULTS_ROOT,
@@ -94,3 +94,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+

@@ -18,6 +18,7 @@ anomalib 2.x는 모델의 PreProcessor가 Resize·Normalize를 자동으로 처�
     python src/preprocessing/augment.py
 """
 
+import os
 from pathlib import Path
 
 import matplotlib.pyplot as plt
@@ -32,7 +33,7 @@ plt.rcParams["axes.unicode_minus"] = False
 # 경로 설정 (CLAUDE.md의 폴더 구조 기준)
 # ---------------------------------------------------------------------------
 PROJECT_ROOT = Path(__file__).resolve().parents[2]  # SpotLess/
-DATA_ROOT = PROJECT_ROOT / "data" / "MVTec"
+DATA_ROOT = Path(os.getenv("SPOTLESS_DATA_ROOT", str(PROJECT_ROOT / "data" / "MVTec")))
 OUTPUT_DIR = PROJECT_ROOT / "outputs" / "data_exploration"
 
 CATEGORY = "wood"
@@ -162,3 +163,5 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
+

@@ -41,7 +41,7 @@ METRICS_DIR = PROJECT_ROOT / "outputs" / "metrics"
 
 def get_efficientad_datamodule():
     """EfficientAD는 anomalib 구현상 train_batch_size=1을 강제한다."""
-    datamodule = get_wood_datamodule(train_batch_size=1, eval_batch_size=32)
+    datamodule = get_wood_datamodule(train_batch_size=1, eval_batch_size=32, num_workers=0)
     return datamodule
 
 
@@ -111,3 +111,4 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
+
