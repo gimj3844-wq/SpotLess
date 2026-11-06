@@ -1,0 +1,17 @@
+{
+  "model": "Autoencoder",
+  "architecture": "Conv AE (Bergmann et al. 2019 기준, 256x256, latent 100), L2 손실",
+  "category": "wood",
+  "max_epochs": 200,
+  "accelerator": "mps",
+  "checkpoint": null,
+  "fit_seconds": 4571.9,
+  "test_seconds": 29.5,
+  "seed": 42,
+  "metrics": {
+    "image_AUROC": 0.9429823756217957,
+    "image_F1Score": 0.9354838728904724,
+    "pixel_AUROC": 0.7898452877998352,
+    "pixel_F1Score": 0.28651267290115356
+  }
+}

@@ -41,6 +41,7 @@ from compression.backbone_coreset import error_rates, latency_ms, state_dict_mb 
 from metalearning.data import load_category, sample_support_indices, to_float  # noqa: E402
 from metalearning.regad_model import (STNResNet18, augment_support, gaussian_scores,  # noqa: E402
                                       image_scores_from_maps, registered_embedding)
+from models.autoencoder import Autoencoder  # noqa: E402
 from models.common import METRICS_DIR, RESULTS_ROOT, setup_run  # noqa: E402
 from models.resnet_supervised import adaptive_f1  # noqa: E402
 from preprocessing.augment import CATEGORY, get_wood_datamodule  # noqa: E402
@@ -53,6 +54,7 @@ ANOMALIB = {
     "efficientad": (EfficientAd, "EfficientAd", 256),
     "reverse_distillation": (ReverseDistillation, "ReverseDistillation", 256),
     "winclip": (WinClip, "WinClip", 240),
+    "autoencoder": (Autoencoder, "Autoencoder", 256),
 }
 ALL = list(ANOMALIB) + ["regad", "resnet18_supervised"]
 MPS = torch.backends.mps.is_available()

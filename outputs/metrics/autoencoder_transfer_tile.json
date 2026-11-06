@@ -1,0 +1,16 @@
+{
+  "model": "Autoencoder",
+  "source_category": "wood",
+  "target_category": "tile",
+  "checkpoint": "results/Autoencoder/MVTecAD/wood/latest/weights/lightning/model.ckpt",
+  "threshold_source": "wood",
+  "accelerator": "mps",
+  "test_seconds": 34.3,
+  "seed": 42,
+  "metrics": {
+    "image_AUROC": 0.5,
+    "image_F1Score": 0.8358209133148193,
+    "pixel_AUROC": 0.4779517650604248,
+    "pixel_F1Score": 0.13147737085819244
+  }
+}

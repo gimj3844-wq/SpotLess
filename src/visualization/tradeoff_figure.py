@@ -47,6 +47,7 @@ OTHERS = {
     "winclip": ("WinCLIP", "winclip_wood.json"),
     "regad": ("RegAD (K=2)", "metalearning_fewshot_wood_k2.json"),
     "resnet18_supervised": ("지도학습 ResNet-18", "resnet18_supervised_wood.json"),
+    "autoencoder": ("Autoencoder", "autoencoder_wood.json"),
 }
 
 
@@ -66,6 +67,9 @@ def rows() -> list[dict]:
             "size_MB": r["size"]["state_dict_MB"], "mps_ms": r["latency_ms"]["mps"], "cpu1_ms": r["latency_ms"]["cpu_1thread"],
         })
     for key, (label, acc_file) in OTHERS.items():
+        if not (METRICS / f"benchmark_{key}_wood.json").exists() or not (METRICS / acc_file).exists():
+            print(f"[skip] {label}: 결과 파일 없음 (학습·벤치마크 후 다시 실행)")
+            continue
         bench, acc = load(f"benchmark_{key}_wood.json"), load(acc_file)
         m = acc["methods"]["regad_meta"]["mean"] if key == "regad" else acc["metrics"]
         lat = bench["latency_ms"]

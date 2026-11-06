@@ -11,7 +11,7 @@ SpotLess - 메타러닝 few-shot 결과 검증 그림 (10주차)
         RegAD 메타학습 손실 곡선 (에폭별 평균 손실)
 
 주의: 표준편차는 "support K장을 시드별로 다르게 뽑았을 때"의 편차다. RegAD 학습은 대상별 1회뿐이라
-      학습 자체의 시드 편차는 들어 있지 않다. 지금은 K=2로 학습한 모델 하나로 K=2·4·8을 모두 평가했다.
+      학습 자체의 시드 편차는 들어 있지 않다. K=2 모델 하나로 K=4·8까지 평가했던 이전 값은 JSON의 regad_meta_k2model에 보관한다.
 
 실행 방법:
     conda activate anomaly
@@ -41,6 +41,8 @@ INK, INK_MUTED, GRID, SURFACE = "#0b0b0b", "#52514e", "#e6e5e0", "#fcfcfb"
 # 방법별 색은 고정 순서 (dataviz validate_palette.js 통과). 대비가 낮은 색이 있어 색만으로 구분하지 않도록 마커 모양·선 종류를 함께 쓴다
 METHODS = {
     "regad_meta": ("RegAD (메타학습)", "#2a78d6", "o", "-"),
+    # K별 모델과 비교용: K=2로 학습한 모델 하나로 K=2·4·8을 평가한 값 (같은 RegAD라 같은 파랑, 점선·빈 마커로 구분)
+    "regad_meta_k2model": ("RegAD (메타학습, K=2 모델 공용)", "#2a78d6", "o", ":"),
     "regad_nometa": ("RegAD (메타학습 없음)", "#eb6834", "s", "--"),
     "patchcore_kshot": ("PatchCore", "#1baf7a", "D", "-"),
     "padim_kshot": ("PaDiM", "#eda100", "^", "-"),
@@ -79,14 +81,24 @@ def plot_kshot(data: dict) -> Path:
             ax = axes[r, col]
             style(ax)
             for key, (name, color, marker, ls) in METHODS.items():
-                pts = [(k, data[(c, k)]["methods"][key]) for k in SHOTS if (c, k) in data and key in data[(c, k)]["methods"]]
+                pts = []
+                for k in SHOTS:
+                    methods = data.get((c, k), {}).get("methods", {})
+                    if key in methods:
+                        pts.append((k, methods[key]))
+                    elif key == "regad_meta_k2model" and "/k2/" in methods.get("regad_meta", {}).get("checkpoint", ""):
+                        pts.append((k, methods["regad_meta"]))  # K=2에서는 두 선이 같은 모델
+
                 if not pts:
                     continue
                 xs = [k for k, _ in pts]
                 ys = [m["mean"][metric] for _, m in pts]
                 es = [m["std"][metric] for _, m in pts]
+                hollow = key == "regad_meta_k2model"
                 ax.errorbar(xs, ys, yerr=es, color=color, marker=marker, markersize=7, linestyle=ls, linewidth=2,
-                            capsize=4, elinewidth=1.4, markeredgecolor=SURFACE, markeredgewidth=1.5, zorder=3, label=name)
+                            capsize=4, elinewidth=1.4, zorder=3, label=name,
+                            markerfacecolor=SURFACE if hollow else color,
+                            markeredgecolor=color if hollow else SURFACE, markeredgewidth=1.5)
             ax.set_ylim(lo, hi)
             ax.set_xscale("log", base=2)
             ax.set_xticks(SHOTS, [f"K={k}" for k in SHOTS])
@@ -100,12 +112,16 @@ def plot_kshot(data: dict) -> Path:
             if r == 1:
                 ax.set_xlabel("support로 쓴 정상 사진 수 K", fontsize=10, color=INK_MUTED)
     handles, labels = axes[0, 0].get_legend_handles_labels()
-    fig.legend(handles, labels, frameon=False, fontsize=9.5, loc="upper center", ncol=5, bbox_to_anchor=(0.5, 0.95))
+    fig.legend(handles, labels, frameon=False, fontsize=9.5, loc="upper center", ncol=3, bbox_to_anchor=(0.5, 0.96))
     fig.suptitle("메타러닝 few-shot 전이: 정상 K장으로 적응했을 때의 정확도 (시드 3개 평균 ± 표준편차)",
                  fontsize=13, color=INK, x=0.02, ha="left")
-    fig.text(0.02, 0.012, "오차 막대 = support K장을 시드 0·1·2로 다르게 뽑았을 때의 표준편차 (RegAD 학습은 대상별 1회, "
-             "K=2로 학습한 모델로 K=2·4·8 공통 평가). 세로축 범위는 행마다 같음.", fontsize=8.5, color=INK_MUTED)
-    fig.tight_layout(rect=(0, 0.03, 1, 0.91), h_pad=1.5, w_pad=3)
+    # RegAD 메타학습 모델이 K마다 따로 학습된 것인지 JSON의 checkpoint 경로로 판단해 캡션에 적는다
+    ckpts = {k: d["methods"].get("regad_meta", {}).get("checkpoint", "") for (_, k), d in data.items()}
+    per_k = all(f"/k{k}/" in path for k, path in ckpts.items())
+    model_note = "K마다 따로 학습한 모델로 평가" if per_k else "K=2로 학습한 모델로 K=2·4·8 공통 평가"
+    fig.text(0.02, 0.012, f"오차 막대 = support K장을 시드 0·1·2로 다르게 뽑았을 때의 표준편차 (RegAD 학습은 대상·K별 1회, "
+             f"{model_note}). 세로축 범위는 행마다 같음.", fontsize=8.5, color=INK_MUTED)
+    fig.tight_layout(rect=(0, 0.03, 1, 0.88), h_pad=1.5, w_pad=3)
     out = FIG_DIR / "metalearning_kshot.png"
     fig.savefig(out, dpi=150, facecolor=SURFACE)
     plt.close(fig)

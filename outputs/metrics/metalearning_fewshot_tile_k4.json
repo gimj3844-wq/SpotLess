@@ -11,28 +11,28 @@
   "methods": {
     "regad_meta": {
       "mean": {
-        "image_AUROC": 0.9827,
-        "image_F1Score": 0.9634,
-        "pixel_AUROC": 0.9439,
-        "pixel_F1Score": 0.5561,
-        "adapt_and_test_seconds": 8.2333,
+        "image_AUROC": 0.9548,
+        "image_F1Score": 0.9274,
+        "pixel_AUROC": 0.9532,
+        "pixel_F1Score": 0.6407,
+        "adapt_and_test_seconds": 8.5667,
         "seed": 1.0
       },
       "std": {
-        "image_AUROC": 0.0022,
-        "image_F1Score": 0.0112,
-        "pixel_AUROC": 0.0016,
+        "image_AUROC": 0.0033,
+        "image_F1Score": 0.0037,
+        "pixel_AUROC": 0.0009,
         "pixel_F1Score": 0.0049,
-        "adapt_and_test_seconds": 0.4028,
+        "adapt_and_test_seconds": 0.33,
         "seed": 0.8165
       },
       "per_seed": [
         {
-          "image_AUROC": 0.9830447435379028,
-          "image_F1Score": 0.9647058248519897,
-          "pixel_AUROC": 0.9428526759147644,
-          "pixel_F1Score": 0.555678129196167,
-          "adapt_and_test_seconds": 8.0,
+          "image_AUROC": 0.9502164125442505,
+          "image_F1Score": 0.9240506291389465,
+          "pixel_AUROC": 0.9519429206848145,
+          "pixel_F1Score": 0.6358526945114136,
+          "adapt_and_test_seconds": 8.8,
           "seed": 0,
           "support": [
             "062.png",
@@ -42,10 +42,10 @@
           ]
         },
         {
-          "image_AUROC": 0.9852092266082764,
-          "image_F1Score": 0.9764705300331116,
-          "pixel_AUROC": 0.9426558017730713,
-          "pixel_F1Score": 0.5502144694328308,
+          "image_AUROC": 0.9577922224998474,
+          "image_F1Score": 0.9325153827667236,
+          "pixel_AUROC": 0.9539065361022949,
+          "pixel_F1Score": 0.6389171481132507,
           "adapt_and_test_seconds": 8.8,
           "seed": 1,
           "support": [
@@ -56,11 +56,11 @@
           ]
         },
         {
-          "image_AUROC": 0.9797979593276978,
-          "image_F1Score": 0.9491525292396545,
-          "pixel_AUROC": 0.9460685849189758,
-          "pixel_F1Score": 0.5623008012771606,
-          "adapt_and_test_seconds": 7.9,
+          "image_AUROC": 0.9563491940498352,
+          "image_F1Score": 0.9257143139839172,
+          "pixel_AUROC": 0.9536361694335938,
+          "pixel_F1Score": 0.6473259329795837,
+          "adapt_and_test_seconds": 8.1,
           "seed": 2,
           "support": [
             "025.png",
@@ -70,7 +70,7 @@
           ]
         }
       ],
-      "checkpoint": "results/RegAD/tile/k2/model.pt"
+      "checkpoint": "results/RegAD/tile/k4/model.pt"
     },
     "regad_nometa": {
       "mean": {
@@ -319,6 +319,69 @@
           ]
         }
       ]
+    },
+    "regad_meta_k2model": {
+      "mean": {
+        "image_AUROC": 0.9827,
+        "image_F1Score": 0.9634,
+        "pixel_AUROC": 0.9439,
+        "pixel_F1Score": 0.5561,
+        "adapt_and_test_seconds": 8.2333,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0022,
+        "image_F1Score": 0.0112,
+        "pixel_AUROC": 0.0016,
+        "pixel_F1Score": 0.0049,
+        "adapt_and_test_seconds": 0.4028,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.9830447435379028,
+          "image_F1Score": 0.9647058248519897,
+          "pixel_AUROC": 0.9428526759147644,
+          "pixel_F1Score": 0.555678129196167,
+          "adapt_and_test_seconds": 8.0,
+          "seed": 0,
+          "support": [
+            "062.png",
+            "117.png",
+            "145.png",
+            "193.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9852092266082764,
+          "image_F1Score": 0.9764705300331116,
+          "pixel_AUROC": 0.9426558017730713,
+          "pixel_F1Score": 0.5502144694328308,
+          "adapt_and_test_seconds": 8.8,
+          "seed": 1,
+          "support": [
+            "107.png",
+            "116.png",
+            "172.png",
+            "218.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9797979593276978,
+          "image_F1Score": 0.9491525292396545,
+          "pixel_AUROC": 0.9460685849189758,
+          "pixel_F1Score": 0.5623008012771606,
+          "adapt_and_test_seconds": 7.9,
+          "seed": 2,
+          "support": [
+            "025.png",
+            "059.png",
+            "068.png",
+            "190.png"
+          ]
+        }
+      ],
+      "checkpoint": "results/RegAD/tile/k2/model.pt"
     }
   },
   "reference": {

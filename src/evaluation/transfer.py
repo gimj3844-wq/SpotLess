@@ -24,6 +24,7 @@ from anomalib.engine import Engine
 PROJECT_ROOT = Path(__file__).resolve().parents[2]  # SpotLess/
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
+from models.autoencoder import get_autoencoder_model  # noqa: E402
 from models.common import RESULTS_ROOT, print_results, save_metrics, setup_run  # noqa: E402
 from models.efficientad import get_efficientad_model  # noqa: E402
 from models.fastflow import get_fastflow_model  # noqa: E402
@@ -40,6 +41,7 @@ MODEL_FACTORIES = {
     "efficientad": get_efficientad_model,
     "fastflow": get_fastflow_model,
     "reverse_distillation": get_reverse_distillation_model,
+    "autoencoder": get_autoencoder_model,
     "winclip": get_winclip_model,  # 프롬프트도 wood 그대로 ("... wood")
 }
 

@@ -11,27 +11,27 @@
   "methods": {
     "regad_meta": {
       "mean": {
-        "image_AUROC": 0.988,
-        "image_F1Score": 0.9779,
-        "pixel_AUROC": 0.9529,
-        "pixel_F1Score": 0.5133,
-        "adapt_and_test_seconds": 7.4667,
+        "image_AUROC": 0.9915,
+        "image_F1Score": 0.9808,
+        "pixel_AUROC": 0.9447,
+        "pixel_F1Score": 0.4912,
+        "adapt_and_test_seconds": 7.6,
         "seed": 1.0
       },
       "std": {
-        "image_AUROC": 0.0027,
-        "image_F1Score": 0.0038,
-        "pixel_AUROC": 0.0002,
-        "pixel_F1Score": 0.0042,
-        "adapt_and_test_seconds": 0.3091,
+        "image_AUROC": 0.0017,
+        "image_F1Score": 0.0037,
+        "pixel_AUROC": 0.0005,
+        "pixel_F1Score": 0.0018,
+        "adapt_and_test_seconds": 0.3559,
         "seed": 0.8165
       },
       "per_seed": [
         {
-          "image_AUROC": 0.9842104911804199,
-          "image_F1Score": 0.9752066135406494,
-          "pixel_AUROC": 0.9526446461677551,
-          "pixel_F1Score": 0.5181370973587036,
+          "image_AUROC": 0.9903508424758911,
+          "image_F1Score": 0.9836065173149109,
+          "pixel_AUROC": 0.9439443945884705,
+          "pixel_F1Score": 0.49054425954818726,
           "adapt_and_test_seconds": 7.9,
           "seed": 0,
           "support": [
@@ -43,10 +43,10 @@
         },
         {
           "image_AUROC": 0.9903508424758911,
-          "image_F1Score": 0.9833333492279053,
-          "pixel_AUROC": 0.9532456994056702,
-          "pixel_F1Score": 0.5138935446739197,
-          "adapt_and_test_seconds": 7.3,
+          "image_F1Score": 0.9756097793579102,
+          "pixel_AUROC": 0.9450817108154297,
+          "pixel_F1Score": 0.4935850203037262,
+          "adapt_and_test_seconds": 7.1,
           "seed": 1,
           "support": [
             "115.png",
@@ -56,11 +56,11 @@
           ]
         },
         {
-          "image_AUROC": 0.9894737005233765,
-          "image_F1Score": 0.9752066135406494,
-          "pixel_AUROC": 0.9529063701629639,
-          "pixel_F1Score": 0.5078084468841553,
-          "adapt_and_test_seconds": 7.2,
+          "image_AUROC": 0.9938596487045288,
+          "image_F1Score": 0.9833333492279053,
+          "pixel_AUROC": 0.9451311826705933,
+          "pixel_F1Score": 0.489394873380661,
+          "adapt_and_test_seconds": 7.8,
           "seed": 2,
           "support": [
             "026.png",
@@ -70,7 +70,7 @@
           ]
         }
       ],
-      "checkpoint": "results/RegAD/wood/k2/model.pt"
+      "checkpoint": "results/RegAD/wood/k4/model.pt"
     },
     "regad_nometa": {
       "mean": {
@@ -319,6 +319,69 @@
           ]
         }
       ]
+    },
+    "regad_meta_k2model": {
+      "mean": {
+        "image_AUROC": 0.988,
+        "image_F1Score": 0.9779,
+        "pixel_AUROC": 0.9529,
+        "pixel_F1Score": 0.5133,
+        "adapt_and_test_seconds": 7.4667,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0027,
+        "image_F1Score": 0.0038,
+        "pixel_AUROC": 0.0002,
+        "pixel_F1Score": 0.0042,
+        "adapt_and_test_seconds": 0.3091,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.9842104911804199,
+          "image_F1Score": 0.9752066135406494,
+          "pixel_AUROC": 0.9526446461677551,
+          "pixel_F1Score": 0.5181370973587036,
+          "adapt_and_test_seconds": 7.9,
+          "seed": 0,
+          "support": [
+            "066.png",
+            "125.png",
+            "156.png",
+            "207.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9903508424758911,
+          "image_F1Score": 0.9833333492279053,
+          "pixel_AUROC": 0.9532456994056702,
+          "pixel_F1Score": 0.5138935446739197,
+          "adapt_and_test_seconds": 7.3,
+          "seed": 1,
+          "support": [
+            "115.png",
+            "125.png",
+            "185.png",
+            "234.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9894737005233765,
+          "image_F1Score": 0.9752066135406494,
+          "pixel_AUROC": 0.9529063701629639,
+          "pixel_F1Score": 0.5078084468841553,
+          "adapt_and_test_seconds": 7.2,
+          "seed": 2,
+          "support": [
+            "026.png",
+            "064.png",
+            "073.png",
+            "204.png"
+          ]
+        }
+      ],
+      "checkpoint": "results/RegAD/wood/k2/model.pt"
     }
   },
   "reference": {

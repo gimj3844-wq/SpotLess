@@ -143,6 +143,7 @@ SpotLess/
 - 비지도 모델에 PaDiM·WinCLIP·FastFlow·Reverse Distillation 추가 (`src/models/<모델>.py`, anomalib 클래스 그대로 사용). 공통 유틸은 `src/models/common.py` (시드 42 고정, 지표 저장)
 - PaDiM은 ResNet-18 백본 (WideResNet-50은 위치별 공분산이 수 GB라 MacBook에서 불가)
 - WinCLIP은 `open-clip-torch` 필요 (requirements.txt에 추가), 제로샷이라 학습 없음
+- Autoencoder: anomalib에 순수 AE가 없어 `src/models/autoencoder.py`에 직접 구현 (AnomalibModule 상속이라 전처리·지표·히트맵은 다른 모델과 같은 파이프라인). MVTec AD 논문 AE 기준 구조(256×256, latent 100, L2), 히트맵 = 복원 오차. `--max-epochs` 필수 (권장 200), benchmark·transfer·tradeoff 스크립트에 등록됨
 - FastFlow·RD는 anomalib에 에폭 상한이 없어 `--max-epochs` 필수. MPS 실측 FastFlow 약 32초/에폭, RD 약 100초/에폭
 - 전이 검증: `src/evaluation/transfer.py` (wood 체크포인트 그대로 다른 카테고리 평가, 임계값도 wood 기준) → `outputs/metrics/<모델>_transfer_<카테고리>.json`
 - 경량화 확장 스켈레톤: `src/compression/pruning.py`, `src/compression/lora.py` (LoRA는 추론 경량화가 아니라 학습·적응 비용 경량화)
@@ -156,6 +157,7 @@ SpotLess/
 - 데이터는 224x224 캐시 `data/processed/regad_224/` (최초 1회 생성, 약 0.85GB)
 - **주의**: torchmetrics AUROC/F1은 0~1 밖 점수에 sigmoid를 씌우므로, 거리 기반 점수는 min-max 정규화 후 넣을 것
 - 결과 요약: 메타학습은 두 카테고리 모두 Pixel AUROC를 2~7%p 올림(tile 0.874→0.943, K=2). 단, tile은 PatchCore K-shot이 정상 2장만으로 Image AUROC 1.000이라 전체 최고는 아님
+- K별 학습(11/6): K=4·8 모델을 따로 학습(`results/RegAD/<카테고리>/k4·k8`, K=4 약 2시간, K=8 약 3.5시간, `--micro-batch` 16·8)해 평가해도 K=2 모델 공용보다 나아지지 않음 (Pixel AUROC 차이 ±0.015 이내, tile Image는 오히려 하락) → K=2 모델 하나로 충분. 이제 JSON의 `regad_meta`는 K별 모델 값이고, 이전 K=2 공용 모델 값은 `regad_meta_k2model`에 보관
 
 ## 경량화 1단계: 백본 교체 × coreset 축소 (10주차 중간보고)
 
