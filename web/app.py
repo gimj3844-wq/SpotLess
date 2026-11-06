@@ -334,87 +334,6 @@ def render_model_comparison() -> None:
     else:
         st.info("모델 비교 자료를 찾지 못했습니다.")
 
-    st.caption("wood 실험 기준입니다. FastFlow는 50/500 에폭 단축 학습 결과이며, CPU 수치는 1스레드 측정치입니다.")
-    compression_figure = PROJECT_ROOT / "outputs" / "figures" / "compression_grid_wood.png"
-    with st.expander("경량화 조합 상세 비교"):
-        if compression_figure.exists():
-            st.image(str(compression_figure), caption="백본 3종과 coreset 3종의 wood 실험 비교입니다.", use_container_width=True)
-        else:
-            st.caption("경량화 비교 그림을 찾지 못했습니다.")
-    setup_df = pd.DataFrame(
-        [
-            {
-                "모델": row["모델"],
-                "실험 설정": row["설정"],
-                "학습/준비 시간": seconds_label(row["fit_seconds"]),
-                "평가 시간": seconds_label(row["test_seconds"]),
-                "기록된 장치": row["accelerator"],
-            }
-            for row in wood_rows
-        ]
-    )
-    with st.expander("모델별 실험 설정과 소요 시간"):
-        st.dataframe(setup_df.set_index("모델"), use_container_width=True)
-
-    st.info(
-        "표의 수치는 현재 저장된 비지도 이상 탐지 모델 평가 결과입니다. "
-        "특히 EfficientAD는 1,000스텝 결과이며, 모델마다 학습 설정과 실행 장치가 달라 "
-        "완전히 동일한 조건의 비교는 아닙니다."
-    )
-
-    st.markdown("#### 지도학습 기준선 · 별도 실험")
-    st.caption(
-        "ResNet18 분류기는 결함 라벨을 학습에 사용하므로 비지도 이상 탐지 모델과 학습 조건이 다릅니다. "
-        "따라서 위 7종 비지도 모델 성능표·그래프의 순위 계산에 포함하지 않고, 별도 기준선으로 확인합니다."
-    )
-    supervised_results = read_supervised_wood_results()
-    supervised_cv = supervised_results.get("resnet18_supervised_wood.json")
-    supervised_lodo = supervised_results.get("resnet18_supervised_lodo_wood.json")
-    if supervised_cv:
-        st.markdown("**ResNet18 · 지도 이진 분류 · 5-fold 교차검증**")
-        st.caption(
-            f"평가 프로토콜: {supervised_cv.get('protocol', '기록 없음')} · "
-            f"학습 epoch: {supervised_cv.get('epochs', '기록 없음')} · "
-            f"기록된 학습 시간: {seconds_label(supervised_cv.get('fit_seconds'))}"
-        )
-        metrics = supervised_cv.get("metrics", {})
-        metric_cols = st.columns(4)
-        for col, key, label in zip(
-            metric_cols,
-            ("image_AUROC", "image_F1Score", "pixel_AUROC", "pixel_F1Score"),
-            ("이미지 AUROC", "이미지 F1", "픽셀 AUROC", "픽셀 F1"),
-        ):
-            if key in metrics:
-                col.metric(label, f"{float(metrics[key]):.4f}")
-        if "image_F1Score_at_0.5" in metrics:
-            st.caption(f"참고 · 확률 임계값 0.5 기준 이미지 F1: {float(metrics['image_F1Score_at_0.5']):.4f}")
-    if supervised_lodo:
-        with st.expander("결함 유형을 하나씩 제외한 평가 (LODO)", expanded=False):
-            st.caption(supervised_lodo.get("protocol", ""))
-            per_type = supervised_lodo.get("per_unseen_type", {})
-            if per_type:
-                lodo_rows = [
-                    {
-                        "학습에서 제외한 결함 유형": defect,
-                        "이미지 AUROC": values.get("image_AUROC"),
-                        "픽셀 AUROC": values.get("pixel_AUROC"),
-                        "확률 0.5에서 검출": values.get("detected_at_0.5", "기록 없음"),
-                    }
-                    for defect, values in per_type.items()
-                ]
-                st.dataframe(
-                    pd.DataFrame(lodo_rows).set_index("학습에서 제외한 결함 유형").style.format(
-                        {"이미지 AUROC": "{:.4f}", "픽셀 AUROC": "{:.4f}"}
-                    ),
-                    use_container_width=True,
-                )
-    if not supervised_results:
-        st.info("저장된 지도학습 ResNet 결과 파일이 없습니다.")
-    st.warning(
-        "지도학습 결과는 결함 라벨 활용과 별도의 평가 프로토콜을 사용하므로, "
-        "비지도 7종 모델의 공통 평가 순위에 직접 합쳐 해석하지 않습니다."
-    )
-
     st.markdown("#### 결함 이미지 결과 비교")
     st.caption("PatchCore, EfficientAD, PaDiM, FastFlow와 WinCLIP의 결함 시각화 결과를 비교합니다.")
     if PATCHCORE_RESULTS.exists() and EFFICIENTAD_RESULTS.exists():
@@ -486,6 +405,84 @@ def render_model_comparison() -> None:
         st.warning("결함 예측 시각화 자료를 찾을 수 없습니다. 결과 파일 경로를 확인해 주시기 바랍니다.")
 
 
+def render_research_experiment_details(wood_rows: list[dict]) -> None:
+    """Show experiment settings and the separately evaluated supervised baseline."""
+    st.markdown("#### 모델별 실험 설정과 소요 시간")
+    setup_df = pd.DataFrame(
+        [
+            {
+                "모델": row["모델"],
+                "실험 설정": row["설정"],
+                "학습/준비 시간": seconds_label(row["fit_seconds"]),
+                "평가 시간": seconds_label(row["test_seconds"]),
+                "기록된 장치": row["accelerator"],
+            }
+            for row in wood_rows
+        ]
+    )
+    st.dataframe(setup_df.set_index("모델"), use_container_width=True)
+    st.info(
+        "모델별 백본·학습량·실행 장치가 달라 완전히 동일한 조건의 비교는 아닙니다. "
+        "특히 EfficientAD는 1,000스텝, FastFlow는 50/500에폭 단축 학습 결과입니다."
+    )
+
+    compression_figure = PROJECT_ROOT / "outputs" / "figures" / "compression_grid_wood.png"
+    with st.expander("경량화 조합 상세 비교"):
+        if compression_figure.exists():
+            st.image(str(compression_figure), caption="백본 3종과 coreset 3종의 wood 실험 비교입니다.", use_container_width=True)
+        else:
+            st.caption("경량화 비교 그림을 찾지 못했습니다.")
+
+    st.markdown("#### 지도학습 기준선 · 별도 평가")
+    st.caption(
+        "ResNet18 분류기는 결함 라벨을 학습에 사용하므로 비지도 7종과 평가 조건이 다릅니다. "
+        "따라서 공통 비지도 모델 순위에 포함하지 않고 별도 기준선으로 봅니다."
+    )
+    supervised_results = read_supervised_wood_results()
+    supervised_cv = supervised_results.get("resnet18_supervised_wood.json")
+    supervised_lodo = supervised_results.get("resnet18_supervised_lodo_wood.json")
+    if supervised_cv:
+        st.markdown("**ResNet18 · 지도 이진 분류 · 5-fold 교차검증**")
+        st.caption(
+            f"평가 프로토콜: {supervised_cv.get('protocol', '기록 없음')} · "
+            f"학습 epoch: {supervised_cv.get('epochs', '기록 없음')} · "
+            f"기록된 학습 시간: {seconds_label(supervised_cv.get('fit_seconds'))}"
+        )
+        metrics = supervised_cv.get("metrics", {})
+        metric_cols = st.columns(4)
+        for col, key, label in zip(
+            metric_cols,
+            ("image_AUROC", "image_F1Score", "pixel_AUROC", "pixel_F1Score"),
+            ("이미지 AUROC", "이미지 F1", "픽셀 AUROC", "픽셀 F1"),
+        ):
+            if key in metrics:
+                col.metric(label, f"{float(metrics[key]):.4f}")
+        if "image_F1Score_at_0.5" in metrics:
+            st.caption(f"참고 · 확률 임계값 0.5 기준 이미지 F1: {float(metrics['image_F1Score_at_0.5']):.4f}")
+    if supervised_lodo:
+        with st.expander("결함 유형을 하나씩 제외한 평가 (LODO)", expanded=False):
+            st.caption(supervised_lodo.get("protocol", ""))
+            per_type = supervised_lodo.get("per_unseen_type", {})
+            if per_type:
+                lodo_rows = [
+                    {
+                        "학습에서 제외한 결함 유형": defect,
+                        "이미지 AUROC": values.get("image_AUROC"),
+                        "픽셀 AUROC": values.get("pixel_AUROC"),
+                        "확률 0.5에서 검출": values.get("detected_at_0.5", "기록 없음"),
+                    }
+                    for defect, values in per_type.items()
+                ]
+                st.dataframe(
+                    pd.DataFrame(lodo_rows).set_index("학습에서 제외한 결함 유형").style.format(
+                        {"이미지 AUROC": "{:.4f}", "픽셀 AUROC": "{:.4f}"}
+                    ),
+                    use_container_width=True,
+                )
+    if not supervised_results:
+        st.info("저장된 지도학습 ResNet 결과 파일이 없습니다.")
+
+
 MODEL_DETAILS = {
     "PatchCore": {
         "family": "특징 저장형 · CVPR 2022",
@@ -543,8 +540,8 @@ def render_model_guide() -> None:
     wood_rows = [row for row in read_metric_files() if row["metrics"]]
     transfer_rows = [row for row in read_metric_files(transfer=True) if row["metrics"]]
 
-    st.subheader("모델 원리와 실험 해석")
-    st.caption("7종 비지도 모델의 작동 원리와 실험 결과를 적용 관점에서 살펴봅니다.")
+    st.subheader("연구자용 상세 분석")
+    st.caption("모델 원리, 실험 조건, 다른 표면 전이 및 메타러닝 결과를 자세히 살펴봅니다.")
 
     overview = st.columns(4)
     overview[0].metric("비교 모델", str(len(wood_rows)))
@@ -603,6 +600,9 @@ def render_model_guide() -> None:
             st.info("현재 저장된 tile 전이 결과가 없습니다.")
 
     render_fewshot_experiment()
+
+    st.markdown("#### 실험 조건과 비교 기준")
+    render_research_experiment_details(wood_rows)
 
     st.markdown("#### 이번 wood 결과에서 읽을 수 있는 점")
     fastflow = rows_by_name.get("FastFlow")
@@ -792,11 +792,11 @@ st.caption("MVTec 샘플과 표면 결함 탐지 모델의 평가 결과를 확�
 
 with st.sidebar:
     st.markdown("### 화면 선택")
-    page = st.radio("", ["샘플 확인", "모델 결과 비교", "모델 원리·실험 분석"], label_visibility="collapsed")
+    page = st.radio("", ["샘플 확인", "모델 결과 비교", "연구자용 상세 분석"], label_visibility="collapsed")
 
 if page == "모델 결과 비교":
     render_model_comparison()
-elif page == "모델 원리·실험 분석":
+elif page == "연구자용 상세 분석":
     render_model_guide()
 else:
     with st.sidebar:
