@@ -73,6 +73,7 @@ MODEL_NAMES = {
     "fastflow": "FastFlow",
     "reversedistillation": "Reverse Distillation",
     "winclip": "WinCLIP",
+    "autoencoder": "Autoencoder",
 }
 MODEL_SETUP = {
     "PatchCore": "WideResNet-50 · coreset 10%",
@@ -81,6 +82,7 @@ MODEL_SETUP = {
     "FastFlow": "ResNet-18 · 50 epochs",
     "Reverse Distillation": "WideResNet-50 · 20 epochs",
     "WinCLIP": "zero-shot · k-shot 0",
+    "Autoencoder": "Conv AE · latent 100 · 200 epochs",
 }
 METRIC_LABELS = {
     "image_AUROC": "이미지 AUROC",
@@ -271,7 +273,7 @@ def predict_uploaded_image(image_path: Path, checkpoint: Path, category: str, mo
     return {"score": score, "heatmap": heatmap, "pred_mask": pred_mask}
 
 def render_model_comparison() -> None:
-    st.subheader("6종 모델 성능 비교")
+    st.subheader("7종 비지도 모델 성능 비교")
     st.caption("평가 결과와 예측 시각화를 바탕으로 모델별 성능을 살펴봅니다.")
 
     wood_rows = [row for row in read_metric_files() if row["metrics"]]
@@ -363,7 +365,7 @@ def render_model_comparison() -> None:
     st.markdown("#### 지도학습 기준선 · 별도 실험")
     st.caption(
         "ResNet18 분류기는 결함 라벨을 학습에 사용하므로 비지도 이상 탐지 모델과 학습 조건이 다릅니다. "
-        "따라서 위 6종 성능표·그래프의 순위 계산에 포함하지 않고, 별도 기준선으로 확인합니다."
+        "따라서 위 7종 비지도 모델 성능표·그래프의 순위 계산에 포함하지 않고, 별도 기준선으로 확인합니다."
     )
     supervised_results = read_supervised_wood_results()
     supervised_cv = supervised_results.get("resnet18_supervised_wood.json")
@@ -410,7 +412,7 @@ def render_model_comparison() -> None:
         st.info("저장된 지도학습 ResNet 결과 파일이 없습니다.")
     st.warning(
         "지도학습 결과는 결함 라벨 활용과 별도의 평가 프로토콜을 사용하므로, "
-        "비지도 6종 모델의 공통 평가 순위에 직접 합쳐 해석하지 않습니다."
+        "비지도 7종 모델의 공통 평가 순위에 직접 합쳐 해석하지 않습니다."
     )
 
     st.markdown("#### 결함 이미지 결과 비교")
@@ -527,6 +529,13 @@ MODEL_DETAILS = {
         "strength": "학습 이미지가 없는 상태에서도 새 표면에 적용할 출발점이 될 수 있습니다.",
         "caution": "평가 시간이 비교적 길었고, 픽셀 단위 위치 정확도는 다른 모델보다 낮았습니다.",
     },
+    "Autoencoder": {
+        "family": "재구성 오차형 · MVTec AD 기준",
+        "principle": "정상 이미지를 압축했다가 복원하도록 학습하고, 입력과 복원 결과의 차이가 큰 위치를 이상으로 표시합니다.",
+        "analogy": "정상 표면만 보고 연습한 뒤, 원래 모습과 다르게 복원되는 부분을 찾는 방식",
+        "strength": "정상 이미지만으로 학습할 수 있고, 픽셀별 복원 오차로 이상 위치를 시각화합니다.",
+        "caution": "이번 wood 실험은 200 epochs 학습 결과이며, 픽셀 F1은 0.287로 7개 모델 중 가장 낮았습니다.",
+    },
 }
 
 
@@ -535,7 +544,7 @@ def render_model_guide() -> None:
     transfer_rows = [row for row in read_metric_files(transfer=True) if row["metrics"]]
 
     st.subheader("모델 원리와 실험 해석")
-    st.caption("6종 모델의 작동 원리와 실험 결과를 적용 관점에서 살펴봅니다.")
+    st.caption("7종 비지도 모델의 작동 원리와 실험 결과를 적용 관점에서 살펴봅니다.")
 
     overview = st.columns(4)
     overview[0].metric("비교 모델", str(len(wood_rows)))
@@ -549,6 +558,7 @@ def render_model_guide() -> None:
         ("지식 증류형", ["EfficientAD", "Reverse Distillation"]),
         ("확률 분포형", ["FastFlow"]),
         ("언어·이미지형", ["WinCLIP"]),
+        ("재구성 오차형", ["Autoencoder"]),
     ]
     tabs = st.tabs([group[0] for group in groups])
     rows_by_name = {row["모델"]: row for row in wood_rows}
