@@ -35,6 +35,7 @@ SNIPPETS = {
     "regad_timing": ("src/evaluation/benchmark_models.py", [('    for device, threads in [("mps", None)', 13)]),
     "autoencoder": ("src/models/autoencoder.py",
                     [("    def forward(self, image", 7), ("    def training_step(self", 4)]),
+    "quantize": ("src/compression/quantize.py", [("    # OpenVINO FP32 → NNCF INT8", 10)]),
 }
 
 # 어두운 에디터 테마 (VS Code Dark+ 계열)
