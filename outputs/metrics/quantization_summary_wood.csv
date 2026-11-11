@@ -1,0 +1,15 @@
+﻿model,format,image_AUROC,pixel_AUROC,image_AUROC_drop,pixel_AUROC_drop,cpu_1thread_ms,speedup_vs_pytorch,size_MB
+patchcore_mnv3,pytorch_fp32,0.9816,0.9488,0.0,0.0,105.1,1.0,13.02
+patchcore_mnv3,onnx_fp32,0.9816,0.9488,0.0,0.0,54.5,1.93,6.0
+patchcore_mnv3,onnx_int8,0.9627,0.9406,0.0189,0.0082,101.6,1.03,1.83
+patchcore_mnv3,onnx_int8_backbone,0.9719,0.944,0.0097,0.0048,46.3,2.27,4.0
+patchcore_mnv3,openvino_fp32,0.9825,0.9489,-0.0009,-0.0001,197.0,0.53,4.69
+patchcore_mnv3,openvino_int8,0.9623,0.924,0.0193,0.0248,200.1,0.53,2.01
+patchcore_mnv3,openvino_int8_backbone,0.9754,0.9316,0.0062,0.0172,203.8,0.52,2.72
+fastflow,pytorch_fp32,0.9965,0.957,0.0,0.0,70.1,1.0,26.75
+fastflow,onnx_fp32,0.9965,0.957,0.0,0.0,154.1,0.45,26.81
+fastflow,onnx_int8,0.4768,0.4692,0.5197,0.4878,54.6,1.28,8.58
+fastflow,onnx_int8_backbone,0.9728,0.8993,0.0237,0.0577,101.3,0.69,18.86
+fastflow,openvino_fp32,0.9965,0.9568,0.0,0.0002,61.0,1.15,27.14
+fastflow,openvino_int8,0.5,0.4142,0.4965,0.5428,71.8,0.98,10.39
+fastflow,openvino_int8_backbone,0.9965,0.9573,0.0,-0.0003,60.4,1.16,19.27

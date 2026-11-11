@@ -45,7 +45,7 @@ INK, INK_MUTED, SURFACE = "#0b0b0b", "#52514e", "#fcfcfb"
 PANELS = [
     ("image_AUROC", "Image AUROC ↑  (결함 판별)", "{:.3f}", True, (0.90, 1.00), False),
     ("pixel_AUROC", "Pixel AUROC ↑  (결함 위치)", "{:.3f}", True, (0.90, 1.00), False),
-    ("cpu1_ms", "CPU 1스레드 추론 시간 ↓  (ms, 엣지 근사)", "{:.0f}", False, None, True),
+    ("cpu1_ms", "CPU 1스레드 추론 시간 ↓  (ms, 저사양 근사)", "{:.0f}", False, None, True),
     ("size_MB", "모델 크기 ↓  (MB, 메모리 뱅크 포함)", "{:.0f}", False, None, True),
 ]
 

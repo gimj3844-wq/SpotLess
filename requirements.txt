@@ -102,3 +102,8 @@ typeshed_client==2.13.0
 typing_extensions==4.16.0
 wcwidth==0.9.1
 yarl==1.25.1
+# 11주차 양자화 (src/compression/quantize.py)
+onnx==1.23.2
+onnxruntime==1.31.1
+openvino==2026.4.1
+nncf==3.4.0

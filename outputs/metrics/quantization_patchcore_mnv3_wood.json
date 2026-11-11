@@ -1,0 +1,81 @@
+{
+  "model": "patchcore_mnv3",
+  "category": "wood",
+  "input_size": 256,
+  "calibration": "wood train/good 247장 (정상만, 증강 없음)",
+  "onnxruntime_weight_quant": "채널별",
+  "test_images": 79,
+  "note": "정확도는 256×256·원점수 기준이라 기존 JSON과 조금 다를 수 있음. 속도는 Apple Silicon CPU 1스레드, 정규화 포함",
+  "results": {
+    "pytorch_fp32": {
+      "image_AUROC": 0.9816,
+      "pixel_AUROC": 0.9488,
+      "cpu_1thread_ms": 105.1,
+      "size_MB": 13.02,
+      "file": "results/compression/quantized/patchcore_mnv3/model_fp32.pt",
+      "speedup_vs_pytorch": 1.0,
+      "image_AUROC_drop": 0.0,
+      "pixel_AUROC_drop": 0.0
+    },
+    "onnx_fp32": {
+      "image_AUROC": 0.9816,
+      "pixel_AUROC": 0.9488,
+      "cpu_1thread_ms": 54.5,
+      "size_MB": 6.0,
+      "file": "results/compression/quantized/patchcore_mnv3/model_fp32.onnx",
+      "speedup_vs_pytorch": 1.93,
+      "image_AUROC_drop": 0.0,
+      "pixel_AUROC_drop": 0.0
+    },
+    "onnx_int8": {
+      "image_AUROC": 0.9627,
+      "pixel_AUROC": 0.9406,
+      "cpu_1thread_ms": 101.6,
+      "size_MB": 1.83,
+      "file": "results/compression/quantized/patchcore_mnv3/model_int8.onnx",
+      "speedup_vs_pytorch": 1.03,
+      "image_AUROC_drop": 0.0189,
+      "pixel_AUROC_drop": 0.0082
+    },
+    "onnx_int8_backbone": {
+      "image_AUROC": 0.9719,
+      "pixel_AUROC": 0.944,
+      "cpu_1thread_ms": 46.3,
+      "size_MB": 4.0,
+      "file": "results/compression/quantized/patchcore_mnv3/model_int8_backbone.onnx",
+      "speedup_vs_pytorch": 2.27,
+      "image_AUROC_drop": 0.0097,
+      "pixel_AUROC_drop": 0.0048
+    },
+    "openvino_fp32": {
+      "image_AUROC": 0.9825,
+      "pixel_AUROC": 0.9489,
+      "cpu_1thread_ms": 197.0,
+      "size_MB": 4.69,
+      "file": "results/compression/quantized/patchcore_mnv3/model_fp32.xml",
+      "speedup_vs_pytorch": 0.53,
+      "image_AUROC_drop": -0.0009,
+      "pixel_AUROC_drop": -0.0001
+    },
+    "openvino_int8": {
+      "image_AUROC": 0.9623,
+      "pixel_AUROC": 0.924,
+      "cpu_1thread_ms": 200.1,
+      "size_MB": 2.01,
+      "file": "results/compression/quantized/patchcore_mnv3/model_int8.xml",
+      "speedup_vs_pytorch": 0.53,
+      "image_AUROC_drop": 0.0193,
+      "pixel_AUROC_drop": 0.0248
+    },
+    "openvino_int8_backbone": {
+      "image_AUROC": 0.9754,
+      "pixel_AUROC": 0.9316,
+      "cpu_1thread_ms": 203.8,
+      "size_MB": 2.72,
+      "file": "results/compression/quantized/patchcore_mnv3/model_int8_backbone.xml",
+      "speedup_vs_pytorch": 0.52,
+      "image_AUROC_drop": 0.0062,
+      "pixel_AUROC_drop": 0.0172
+    }
+  }
+}

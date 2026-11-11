@@ -1,0 +1,19 @@
+﻿category,K,method,image_AUROC,image_AUROC_std,pixel_AUROC,pixel_AUROC_std,memory_bank_MB,adapt_and_test_seconds
+tile,2,PatchCore WRN-50,0.9996,0.0005,0.9555,0.0016,,17.8
+tile,2,PatchCore MobileNetV3,1.0,0.0,0.9556,0.0028,1.188,13.1667
+tile,2,RegAD (K=2 메타학습 모델),0.9816,0.0094,0.9428,0.0016,,7.6667
+tile,4,PatchCore WRN-50,0.9998,0.0002,0.9562,0.0008,,23.1
+tile,4,PatchCore MobileNetV3,0.9999,0.0002,0.9581,0.0008,2.375,16.4333
+tile,4,RegAD (K=2 메타학습 모델),0.9827,0.0022,0.9439,0.0016,,8.2333
+tile,8,PatchCore WRN-50,0.9999,0.0002,0.9559,0.0006,,37.8667
+tile,8,PatchCore MobileNetV3,1.0,0.0,0.9583,0.0009,4.75,30.1333
+tile,8,RegAD (K=2 메타학습 모델),0.9918,0.0022,0.943,0.0008,,9.9
+wood,2,PatchCore WRN-50,0.9795,0.0022,0.9158,0.003,,13.2667
+wood,2,PatchCore MobileNetV3,0.9863,0.0027,0.9358,0.0013,1.188,11.2667
+wood,2,RegAD (K=2 메타학습 모델),0.9854,0.0063,0.9504,0.0012,,6.5
+wood,4,PatchCore WRN-50,0.9801,0.0023,0.9237,0.0017,,17.4667
+wood,4,PatchCore MobileNetV3,0.9886,0.0026,0.941,0.0019,2.375,14.9
+wood,4,RegAD (K=2 메타학습 모델),0.988,0.0027,0.9529,0.0002,,7.4667
+wood,8,PatchCore WRN-50,0.9819,0.0036,0.928,0.0019,,31.9667
+wood,8,PatchCore MobileNetV3,0.9874,0.0027,0.9435,0.0011,4.75,27.2333
+wood,8,RegAD (K=2 메타학습 모델),0.988,0.0035,0.955,0.0004,,9.7667

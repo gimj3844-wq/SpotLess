@@ -1,0 +1,315 @@
+<title>SpotLess 진행 현황</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* 레이아웃: 로드맵과 같은 한 단 960px. "지금 위치 → 진행률 → 완료(Q1~Q3) → 산출물 → 남은 일 → 대시보드 방향 → 발표" 순서 */
+:root {
+  --bg: #f4f6f7; --surface: #fff; --fg: #1b2227; --muted: #5b6771; --line: #d9dfe4;
+  --accent: #1f5f8b; --accent-soft: #e3eef6;
+  --ok: #2f6f3e; --ok-soft: #e4f1e7; --warn: #8a5a00; --warn-soft: #fbf0d9; --todo: #5b6771; --todo-soft: #eceff2;
+  --font: -apple-system, "Apple SD Gothic Neo", "Pretendard", system-ui, sans-serif;
+  --mono: "SF Mono", Menlo, ui-monospace, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #111518; --surface: #192025; --fg: #e3e8ec; --muted: #9aa6b0; --line: #2c353d;
+    --accent: #7db6dd; --accent-soft: #1b2f3d; --ok: #8fd19e; --ok-soft: #1b3222; --warn: #e6b65c; --warn-soft: #33270f;
+    --todo: #a7b1ba; --todo-soft: #262e35; color-scheme: dark; }
+}
+:root[data-theme="dark"] { --bg: #111518; --surface: #192025; --fg: #e3e8ec; --muted: #9aa6b0; --line: #2c353d;
+  --accent: #7db6dd; --accent-soft: #1b2f3d; --ok: #8fd19e; --ok-soft: #1b3222; --warn: #e6b65c; --warn-soft: #33270f;
+  --todo: #a7b1ba; --todo-soft: #262e35; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--fg); font: 15px/1.7 var(--font); word-break: keep-all; }
+.wrap { max-width: 960px; margin: 0 auto; padding-block: 40px 72px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 44px; }
+h1 { margin: 0; font-size: 30px; line-height: 1.25; text-wrap: balance; }
+h2 { margin: 0; font-size: 20px; text-wrap: balance; }
+h3 { margin: 0; font-size: 16px; text-wrap: balance; }
+p { margin: 0; }
+section { display: grid; gap: 14px; min-width: 0; }
+.eyebrow { font-size: 12px; letter-spacing: .06em; color: var(--accent); font-weight: 700; }
+.sub { color: var(--muted); font-size: 13px; }
+.goal { font-size: 18px; line-height: 1.6; max-width: 46em; }
+.goal b { color: var(--accent); }
+.now { display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; background: var(--surface); border: 1px solid var(--line);
+  border-radius: 10px; padding: 12px 16px; font-size: 14px; }
+.now .dot { width: 10px; height: 10px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); flex: none; }
+
+.pill { display: inline-block; font-size: 12px; font-weight: 700; padding: 1px 9px; border-radius: 999px; white-space: nowrap; }
+.pill.done { color: var(--ok); background: var(--ok-soft); }
+.pill.part { color: var(--warn); background: var(--warn-soft); }
+.pill.todo { color: var(--todo); background: var(--todo-soft); }
+
+/* 질문 3개 */
+.qs { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr)); gap: 14px; }
+.q, .card { overflow-wrap: anywhere; }
+.q { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px; display: grid; gap: 10px;
+  align-content: start; min-width: 0; }
+.q .head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.q .tag { font-family: var(--mono); font-weight: 700; color: var(--accent); font-size: 14px; }
+.q dl { margin: 0; display: grid; gap: 8px; font-size: 14px; }
+.q dt { font-size: 12px; color: var(--muted); font-weight: 600; }
+.q dd { margin: 0; }
+.q .answer { background: var(--accent-soft); border-radius: 8px; padding: 10px 12px; font-size: 14px; }
+
+/* 흐름 */
+.flow { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.step { padding: 14px 14px 16px; display: grid; gap: 4px; align-content: start; position: relative; border-right: 1px solid var(--line); min-width: 0; }
+.step:last-child { border-right: 0; background: var(--accent-soft); }
+.step .k { font-size: 12px; color: var(--muted); font-weight: 600; }
+.step .t { font-weight: 700; font-size: 15px; }
+.step .d { font-size: 13px; color: var(--muted); }
+.step:not(:last-child)::after { content: "→"; position: absolute; right: -9px; top: 14px; background: var(--surface); color: var(--accent);
+  font-weight: 700; font-size: 14px; line-height: 18px; width: 18px; text-align: center; z-index: 1; }
+@media (max-width: 720px) {
+  .flow { grid-template-columns: 1fr; }
+  .step { border-right: 0; border-bottom: 1px solid var(--line); }
+  .step:last-child { border-bottom: 0; }
+  .step:not(:last-child)::after { content: "↓"; right: auto; left: 14px; top: auto; bottom: -10px; }
+}
+
+/* 표 */
+.box { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+table { border-collapse: collapse; width: 100%; font-size: 14px; }
+th, td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+thead th { font-size: 12px; color: var(--muted); background: var(--bg); white-space: nowrap; }
+tbody tr:last-child td { border-bottom: 0; }
+td.wk { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; color: var(--muted); }
+tr.cur td { background: var(--accent-soft); }
+tr.cur td.wk { color: var(--accent); font-weight: 700; }
+.added { color: var(--accent); font-weight: 600; }
+
+/* 발표 흐름 */
+ol.talk { list-style: none; margin: 0; padding: 0; counter-reset: s; display: grid; gap: 0; background: var(--surface);
+  border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+ol.talk li { counter-increment: s; display: grid; grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1.1fr) auto; gap: 12px;
+  align-items: start; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+ol.talk li:last-child { border-bottom: 0; }
+ol.talk li::before { content: counter(s); font-family: var(--mono); font-weight: 700; color: var(--accent); font-size: 18px; line-height: 1.4; }
+ol.talk .t { font-weight: 700; }
+ol.talk .m { font-size: 13px; color: var(--muted); }
+@media (max-width: 640px) { ol.talk li { grid-template-columns: 32px minmax(0, 1fr); } ol.talk li > .m, ol.talk li > .pill { grid-column: 2; } }
+
+/* 산출물·역할 */
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 14px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.card .who { font-size: 12.5px; color: var(--muted); }
+.why { background: var(--warn-soft); border-radius: 10px; padding: 16px 20px; display: grid; gap: 8px; }
+.why h2 { color: var(--warn); font-size: 16px; }
+.why ul { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+a { color: var(--accent); }
+code { font-family: var(--mono); font-size: .9em; }
+
+/* 진행률 */
+.progress { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; display: grid; gap: 10px; }
+.prow { display: grid; grid-template-columns: minmax(0, 210px) minmax(0, 1fr) minmax(0, 120px); gap: 12px; align-items: center; font-size: 14px; }
+.ptrack { height: 12px; background: var(--todo-soft); border-radius: 3px; overflow: hidden; }
+.pfill { height: 100%; background: var(--accent); border-radius: 3px; }
+.pv { font-size: 13px; color: var(--muted); }
+@media (max-width: 560px) { .prow { grid-template-columns: 1fr; gap: 4px; } }
+.split { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr)); gap: 14px; }
+/* 대시보드 와이어프레임 */
+.mock { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 13px; }
+.mtabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 12px 0; border-bottom: 1px solid var(--line); background: var(--bg); }
+.mtabs span { padding: 6px 12px; border-radius: 6px 6px 0 0; color: var(--muted); }
+.mtabs span.on { background: var(--surface); color: var(--fg); font-weight: 700; border: 1px solid var(--line); border-bottom-color: var(--surface); margin-bottom: -1px; }
+.mbody { display: grid; grid-template-columns: 170px minmax(0, 1fr) 150px; gap: 14px; padding: 14px; }
+.mside { display: grid; gap: 4px; align-content: start; }
+.mlab { font-size: 11.5px; color: var(--muted); font-weight: 600; margin-top: 6px; letter-spacing: .03em; }
+.mopt { border: 1px solid var(--line); border-radius: 6px; padding: 4px 8px; }
+.mopt.on { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.mmain { display: grid; gap: 10px; min-width: 0; }
+.mimgs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.mimg { aspect-ratio: 4 / 3; max-width: 100%; min-width: 0; border: 1px dashed var(--line); border-radius: 8px; display: grid; place-items: center; text-align: center; color: var(--muted); background: var(--bg); }
+.mimg.heat { background: radial-gradient(circle at 35% 40%, var(--warn-soft) 0 18%, transparent 19%), radial-gradient(circle at 70% 65%, var(--warn-soft) 0 12%, transparent 13%), var(--accent-soft); color: var(--fg); }
+.mstrip { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; padding: 8px 10px; background: var(--bg); border-radius: 6px; font-variant-numeric: tabular-nums; }
+.mverdict { min-width: 0; display: grid; gap: 8px; align-content: start; text-align: center; }
+.badge { font-size: 22px; font-weight: 800; color: var(--warn); background: var(--warn-soft); border-radius: 8px; padding: 14px 8px; }
+@media (max-width: 720px) { .mbody { grid-template-columns: 1fr; } .mside { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); } .mlab { grid-column: 1 / -1; } }
+</style>
+
+<div class="wrap">
+
+<header style="display:grid;gap:14px">
+  <div class="eyebrow">캡스톤디자인2 · IC-PBL · Weflo · 2026-11-11 기준</div>
+  <h1>SpotLess 진행 현황</h1>
+  <p class="goal">정상 사진만으로 표면 결함을 찾고(<b>비지도 이상 탐지</b>), 작은 기기에서도 돌아가게 가볍게 만들고(<b>경량화</b>), 새 제품에도 금방 적용할 수 있는지(<b>전이</b>) 보여 주는 프로젝트입니다. 최종 결과는 웹 대시보드로 시연합니다.</p>
+  <div class="now"><span class="dot" aria-hidden="true"></span><b>지금 위치</b><span>11주차 · 실험 모두 완료(양자화까지) · 12주차부터 대시보드 통합과 발표 준비 · 라즈베리파이는 하지 않고 대시보드로 시연</span></div>
+</header>
+
+<section>
+  <h2>한눈에 보기</h2>
+  <div class="progress">
+    <div class="prow"><span>Q1 · 어떤 모델이 잘 찾나</span><div class="ptrack"><div class="pfill" style="width:100%"></div></div><span class="pv">완료</span></div>
+    <div class="prow"><span>Q2 · 가볍게 만들어도 되나</span><div class="ptrack"><div class="pfill" style="width:100%"></div></div><span class="pv">완료</span></div>
+    <div class="prow"><span>Q3 · 새 제품에도 쓸 수 있나</span><div class="ptrack"><div class="pfill" style="width:100%"></div></div><span class="pv">완료</span></div>
+    <div class="prow"><span>웹 대시보드</span><div class="ptrack"><div class="pfill" style="width:50%"></div></div><span class="pv">화면 3개 있음</span></div>
+    <div class="prow"><span>최종 발표·보고서</span><div class="ptrack"><div class="pfill" style="width:30%"></div></div><span class="pv">자료 대부분 준비</span></div>
+  </div>
+  <p class="sub">막대는 남은 작업량을 대략 나타낸 것입니다. 경량화 3단계(백본 교체 → coreset 축소 → 양자화)가 모두 끝났습니다.</p>
+</section>
+
+<section>
+  <h2>완료된 것: 질문 세 개의 답</h2>
+  <div class="qs">
+    <article class="q">
+      <div class="head"><span class="tag">Q1</span><span class="pill done">완료</span></div>
+      <h3>어떤 모델이 결함을 잘 찾나?</h3>
+      <dl>
+        <dt>한 실험</dt><dd>비지도 7종 (PatchCore, EfficientAD, Autoencoder, PaDiM, WinCLIP, FastFlow, Reverse Distillation), 지도학습 ResNet-18 비교군, 결함 유형별 히트맵 비교</dd>
+      </dl>
+      <div class="answer"><b>FastFlow</b>(결함 위치 정확도 0.957)와 <b>PatchCore</b>가 가장 잘 찾습니다. 고전 Autoencoder는 0.790으로 가장 낮아 기준선 역할을 합니다. 지도학습은 판별은 잘하지만 위치를 못 찾고 처음 보는 결함을 놓쳐서, 비지도를 택한 근거가 됩니다.</div>
+    </article>
+    <article class="q">
+      <div class="head"><span class="tag">Q2</span><span class="pill done">완료</span></div>
+      <h3>가볍게 만들어도 괜찮나?</h3>
+      <dl>
+        <dt>한 실험</dt><dd>PatchCore 백본 3종 × coreset 3종 = 9개 조합, 전체 모델의 GPU·CPU 1스레드 속도·크기·오인식률 측정, ONNX 변환·INT8 양자화</dd>
+      </dl>
+      <div class="answer">MobileNetV3 + coreset 1%로 <b>크기 243 → 13 MB, CPU 359 → 103 ms</b>가 돼도 정확도는 그대로입니다(오히려 0.932 → 0.949). 여기에 <b>ONNX 변환</b>만 해도 CPU 54 ms·6 MB로 더 줄고 정확도는 같습니다. INT8 양자화는 크기만 더 줄 뿐 이 CPU에서 속도 이득이 거의 없고 정확도가 0.005~0.02 떨어져, 탑재 형식은 ONNX FP32가 적합합니다.</div>
+    </article>
+    <article class="q">
+      <div class="head"><span class="tag">Q3</span><span class="pill done">완료</span></div>
+      <h3>새 제품에도 쓸 수 있나?</h3>
+      <dl>
+        <dt>한 실험</dt><dd>wood 모델을 tile에 그대로 적용(전이), 메타러닝 RegAD로 정상 2·4·8장 적응, K별 따로 학습해 비교</dd>
+      </dl>
+      <div class="answer">그대로 쓰면 실패합니다(대부분 Image AUROC 0.5 안팎). 메타러닝을 쓰면 <b>정상 사진 2장으로 6초 만에 적응</b>하고 위치 정확도가 2~7%p 오릅니다. K별로 따로 학습할 필요는 없었습니다(K=2 모델 하나로 충분).</div>
+    </article>
+  </div>
+</section>
+
+<section>
+  <h2>지금까지 만든 것</h2>
+  <div class="cards">
+    <div class="card">
+      <h3>실험 코드·결과</h3>
+      <ul>
+        <li>모델 9종 학습·평가 코드 (<code>src/models</code>, <code>src/metalearning</code>)</li>
+        <li>경량화·속도 측정·전이 평가 코드</li>
+        <li>모든 결과 지표 JSON (<code>outputs/metrics</code>)</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>그림·표</h3>
+      <ul>
+        <li>히트맵 비교 (비지도 7종), 메타러닝 전후 히트맵</li>
+        <li>정확도-속도-크기 트레이드오프, 경량화 9조합 격자</li>
+        <li>메타러닝 K별 평균±표준편차, 손실 곡선, 코드 캡처</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>보고서·대시보드</h3>
+      <ul>
+        <li>중간보고서 (제출 완료), 모델 비교 보고서</li>
+        <li>위클리 보고서 3회 (10/25 · 11/1 · 11/8)</li>
+        <li>대시보드 3화면: 샘플 확인(업로드 판정), 모델 결과 비교, 연구자용 상세 분석</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>앞으로 해야 할 것</h2>
+  <div class="box">
+    <table>
+      <thead><tr><th>주차</th><th>할 일</th><th>결과물</th><th>상태</th></tr></thead>
+      <tbody>
+        <tr class="cur"><td class="wk">11 · 지금</td><td><b>사후 양자화(PTQ)</b>: FastFlow·경량화 PatchCore를 ONNX·OpenVINO, INT8로 변환해 CPU 속도·크기·정확도 비교<br><b>경량 PatchCore few-shot</b>: MobileNetV3로 정상 K장 적응<br><b>탑재 모델 확정</b> 팀 회의 (제안: 경량화 PatchCore)</td><td>양자화·few-shot 비교표</td><td><span class="pill done">실험 완료, 회의 남음</span></td></tr>
+        <tr><td class="wk">12</td><td><b>대시보드 통합</b>: 검사 화면, 기기 선택(서버 GPU·저사양 CPU·ONNX), 새 제품 등록(few-shot) 기능 연결 (아래 방향 참고)</td><td>시연 가능한 대시보드</td><td><span class="pill todo">예정</span></td></tr>
+        <tr><td class="wk">13</td><td>대시보드 다듬기, 시연 리허설, 발표 PPT 작성 시작</td><td>시연 시나리오, PPT 초안</td><td><span class="pill todo">예정</span></td></tr>
+        <tr><td class="wk">14</td><td>통합 테스트, 발표 PPT 완성 (Weflo 실데이터가 오면 적용)</td><td>PPT, 최종 보고서 초안</td><td><span class="pill todo">예정</span></td></tr>
+        <tr><td class="wk">15</td><td>최종 발표·보고서 제출</td><td>발표, 최종 보고서</td><td><span class="pill todo">예정</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="split">
+    <div class="card">
+      <h3>정해야 할 것</h3>
+      <ul>
+        <li><b>탑재 모델</b>: 제안은 경량화 PatchCore(MobileNetV3). 정확도 차이는 0.01 안팎이고, 재학습 없이 정상 2장으로 새 제품에 적응(tile Image AUROC 1.000)해 모델 하나로 검사와 새 제품 등록을 모두 처리. FastFlow는 고정 제품용 대안</li>
+        <li><b>최종 카테고리</b>: 지금 메인은 wood(흠집), tile은 전이 검증용. 이 구성으로 확정할지</li>
+        <li><b>대시보드 범위</b>: 아래 방향 중 12~13주차에 어디까지 할지</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>여유 있으면 할 것</h3>
+      <ul>
+        <li>RegAD 가우시안 통계 경량화 (2.4 GB → 차원 축소·FP16)</li>
+        <li>메타러닝 대상 카테고리 추가 (tile·wood 외)</li>
+        <li>EfficientAD tile 전이 (비어 있는 한 칸)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>최종 대시보드 방향 (제안)</h2>
+  <p>지금 대시보드는 <b>실험 결과를 보여 주는 화면</b>에 가깝습니다. 발표와 Weflo 시연에서는 <b>실제 검사처럼 쓰는 화면</b>이 먼저 보여야 합니다. 그래서 첫 화면을 "검사"로 바꾸고, 제안서의 두 비교 축(모델·기기)과 Q3(새 제품)를 각각 화면 하나로 보여 주는 구성을 제안합니다.</p>
+
+  <div class="mock" role="img" aria-label="검사 화면 와이어프레임: 왼쪽에 제품·모델·실행 기기 선택, 가운데에 업로드한 사진과 히트맵, 오른쪽에 정상/결함 판정과 점수, 아래에 기기별 속도와 크기">
+    <div class="mtabs"><span class="on">① 검사</span><span>② 새 제품 등록</span><span>③ 성능 비교</span><span>④ 연구자용 상세</span></div>
+    <div class="mbody">
+      <div class="mside">
+        <div class="mlab">제품</div><div class="mopt on">wood</div><div class="mopt">새 제품 (등록한 것)</div>
+        <div class="mlab">모델</div><div class="mopt on">PatchCore 경량</div><div class="mopt">FastFlow</div>
+        <div class="mlab">실행 기기</div><div class="mopt">서버 GPU</div><div class="mopt">저사양 CPU</div><div class="mopt on">저사양 CPU · ONNX</div>
+      </div>
+      <div class="mmain">
+        <div class="mimgs"><div class="mimg">업로드한 사진</div><div class="mimg heat">결함 히트맵<br>+ 위치 표시</div></div>
+        <div class="mstrip"><span>추론 <b>54 ms</b></span><span>크기 <b>6 MB</b></span><span>Pixel AUROC <b>0.949</b></span><span class="sub">기기를 바꾸면 이 값이 바뀜</span></div>
+      </div>
+      <div class="mverdict"><div class="badge">결함</div><div class="sub">이상 점수 0.87<br>임계값 0.52</div><div class="sub">결함 위치 2곳</div></div>
+    </div>
+  </div>
+  <p class="sub">와이어프레임 예시입니다. 수치는 실제 측정값(경량화 PatchCore, ONNX FP32, CPU 1스레드)입니다. 같은 모델이 PyTorch로는 105 ms·13 MB입니다.</p>
+
+  <div class="box">
+    <table>
+      <thead><tr><th>화면</th><th>보여 줄 것</th><th>답하는 질문</th><th>지금 상태</th></tr></thead>
+      <tbody>
+        <tr><td><b>① 검사</b> (첫 화면)</td><td>사진 업로드 → 정상/결함 판정 → 히트맵·결함 위치. 모델은 확정한 2개만, 실행 기기(서버 GPU / 저사양 CPU / 저사양 CPU·ONNX)를 바꾸면 속도·크기가 같이 바뀜</td><td>최종 산출물 그 자체, 비교 축 2(기기)</td><td><span class="pill part">업로드 판정 있음, 기기 선택 없음</span></td></tr>
+        <tr><td><b>② 새 제품 등록</b></td><td>새 제품의 정상 사진 2장 업로드 → 몇 초 만에 적응 → 바로 ① 검사에서 선택. 메타학습 유무 히트맵 비교</td><td>Q3</td><td><span class="pill todo">결과 그래프만 있음</span></td></tr>
+        <tr><td><b>③ 성능 비교</b></td><td>상황별 추천 카드(서버 / 저사양 기기 / 새 제품), 정확도-속도-크기 그래프, 양자화 전후 비교</td><td>Q1, Q2, 비교 축 1(모델)</td><td><span class="pill part">7종 비교 있음, 양자화·추천 없음</span></td></tr>
+        <tr><td><b>④ 연구자용 상세</b></td><td>지금 있는 모델 원리·실험 조건·지도학습 기준선·메타러닝 그래프를 그대로 부록으로</td><td>질문 대비</td><td><span class="pill done">있음</span></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="split">
+    <div class="card">
+      <h3>방향의 원칙</h3>
+      <ul>
+        <li><b>첫 화면은 검사 하나</b>: 7종 비교는 ③·④로 보내고, 첫 화면에는 확정한 모델 2개만 둡니다</li>
+        <li><b>판정이 먼저, 숫자는 다음</b>: "결함 / 정상"을 크게, 점수와 임계값은 작게 보여 줍니다</li>
+        <li><b>기기 선택이 핵심 장면</b>: 같은 사진으로 서버 GPU → 저사양 CPU → ONNX를 바꿔 가며 속도가 줄어드는 걸 보여 주면 경량화 결과가 한 번에 전달됩니다</li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>시연이 깨지지 않게</h3>
+      <ul>
+        <li>모델을 앱 시작 때 한 번만 불러오고(캐시), 시연용 예시 사진을 미리 넣어 둡니다</li>
+        <li>체크포인트는 git에 없으므로 Google Drive로 공유하고, 시연 PC에서 미리 확인합니다</li>
+        <li>업로드 판정의 FastFlow가 지금 1에폭 예비 체크포인트를 찾도록 돼 있어, 본 학습 체크포인트로 바꿔야 합니다. Autoencoder도 업로드 목록에 추가가 필요합니다</li>
+        <li>인터넷 없이 로컬에서 돌아가는지 확인합니다 (WinCLIP 등 첫 실행 다운로드 주의)</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>최종 발표 흐름과 자료 상태</h2>
+  <ol class="talk">
+    <li><div class="t">문제</div><div class="m">드론·로봇 표면의 미세 결함, 그런데 결함 사진은 구하기 어렵다</div><span class="pill done">자료 있음</span></li>
+    <li><div class="t">해결 방향</div><div class="m">정상 사진만 학습하는 비지도 이상 탐지 (방식 설명 그림 1장 필요)</div><span class="pill todo">만들 예정</span></li>
+    <li><div class="t">Q1 · 모델 비교</div><div class="m">비지도 7종 + 지도학습, 결함 유형별 히트맵</div><span class="pill done">자료 있음</span></li>
+    <li><div class="t">Q2 · 경량화</div><div class="m">트레이드오프·격자 그림, 양자화 전후 비교표</div><span class="pill done">자료 있음</span></li>
+    <li><div class="t">Q3 · 새 제품 적응</div><div class="m">전이 실패 → 정상 2장으로 적응, K별 학습 불필요</div><span class="pill done">자료 있음</span></li>
+    <li><div class="t">데모</div><div class="m">검사 → 기기 전환 → 새 제품 등록 순서로 시연</div><span class="pill part">12주차 통합</span></li>
+    <li><div class="t">결론</div><div class="m">상황별 추천: 서버 / 저사양 기기 / 새 제품 (추천표 1장 필요)</div><span class="pill todo">만들 예정</span></li>
+  </ol>
+</section>
+
+</div>

@@ -289,6 +289,67 @@
           ]
         }
       ]
+    },
+    "patchcore_mnv3_kshot": {
+      "mean": {
+        "image_AUROC": 0.9863,
+        "image_F1Score": 0.9665,
+        "pixel_AUROC": 0.9358,
+        "pixel_F1Score": 0.4789,
+        "adapt_and_test_seconds": 11.2667,
+        "memory_bank_MB": 1.188,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0027,
+        "image_F1Score": 0.0003,
+        "pixel_AUROC": 0.0013,
+        "pixel_F1Score": 0.004,
+        "adapt_and_test_seconds": 0.5907,
+        "memory_bank_MB": 0.0,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.988596498966217,
+          "image_F1Score": 0.9666666388511658,
+          "pixel_AUROC": 0.9375861883163452,
+          "pixel_F1Score": 0.4766240119934082,
+          "adapt_and_test_seconds": 12.1,
+          "memory_bank_MB": 1.188,
+          "seed": 0,
+          "support": [
+            "157.png",
+            "209.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9877192974090576,
+          "image_F1Score": 0.9666666388511658,
+          "pixel_AUROC": 0.9355261325836182,
+          "pixel_F1Score": 0.47558122873306274,
+          "adapt_and_test_seconds": 10.8,
+          "memory_bank_MB": 1.188,
+          "seed": 1,
+          "support": [
+            "116.png",
+            "126.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9824560880661011,
+          "image_F1Score": 0.9661017060279846,
+          "pixel_AUROC": 0.934388279914856,
+          "pixel_F1Score": 0.4845622181892395,
+          "adapt_and_test_seconds": 10.9,
+          "memory_bank_MB": 1.188,
+          "seed": 2,
+          "support": [
+            "064.png",
+            "206.png"
+          ]
+        }
+      ]
     }
   },
   "reference": {

@@ -8,6 +8,7 @@ SpotLess - few-shot 전이 평가: 메타러닝(RegAD) vs 메타러닝 없는 �
   - regad_meta    : RegAD 메타학습 모델 (대상을 뺀 14개 카테고리로 학습) + K장 증강 → 위치별 가우시안 (재학습 없음)
   - regad_nometa  : 같은 구조·같은 적응 절차, 메타학습만 뺀 것 (ImageNet ResNet-18 + 항등 STN) → 메타러닝 효과 분리용 ablation
   - patchcore_kshot : anomalib PatchCore(WideResNet-50)를 K장으로 메모리 뱅크 구축 (K장이라 coreset 축소 없이 전부 사용)
+  - patchcore_mnv3_kshot : 같은 절차, 백본만 경량화 1단계의 MobileNetV3-Large (층 blocks.2·blocks.4) → 대시보드 탑재 후보 확인용
   - padim_kshot     : anomalib PaDiM(ResNet-18)를 K장으로 가우시안 추정
   - winclip_kshot   : anomalib WinCLIP few-shot (K장을 참조 이미지로 사용)
 
@@ -49,7 +50,7 @@ from metalearning.regad_model import STNResNet18, image_scores_from_maps, regad_
 from models.common import METRICS_DIR, RESULTS_ROOT  # noqa: E402
 from models.resnet_supervised import adaptive_f1  # noqa: E402
 
-ALL_METHODS = ["regad_meta", "regad_nometa", "patchcore_kshot", "padim_kshot", "winclip_kshot"]
+ALL_METHODS = ["regad_meta", "regad_nometa", "patchcore_kshot", "patchcore_mnv3_kshot", "padim_kshot", "winclip_kshot"]
 METRIC_KEYS = ["image_AUROC", "image_F1Score", "pixel_AUROC", "pixel_F1Score"]
 
 
@@ -106,6 +107,10 @@ def build_anomalib_model(method: str, target: str, shot: int):
     if method == "patchcore_kshot":
         return Patchcore(backbone="wide_resnet50_2", layers=("layer2", "layer3"), coreset_sampling_ratio=1.0,
                          num_neighbors=9, visualizer=False)
+    if method == "patchcore_mnv3_kshot":
+        # 층은 backbone_coreset.py와 같음 (입력 256 기준 32×32·16×16 특징맵으로 ResNet layer2·layer3과 해상도를 맞춤)
+        return Patchcore(backbone="mobilenetv3_large_100", layers=("blocks.2", "blocks.4"), coreset_sampling_ratio=1.0,
+                         num_neighbors=9, visualizer=False)
     if method == "padim_kshot":
         return Padim(backbone="resnet18", visualizer=False)
     if method == "winclip_kshot":
@@ -131,6 +136,9 @@ def eval_anomalib(method: str, target: str, shot: int, support_names: list[str],
         shutil.rmtree(workdir, ignore_errors=True)
     out = {k: float(result[k]) for k in METRIC_KEYS}
     out["adapt_and_test_seconds"] = round(seconds, 1)
+    if method.startswith("patchcore"):
+        bank = model.model.memory_bank  # 탑재 크기 비교용: K장으로 만든 메모리 뱅크
+        out["memory_bank_MB"] = round(bank.numel() * bank.element_size() / 2**20, 3)
     return out
 
 

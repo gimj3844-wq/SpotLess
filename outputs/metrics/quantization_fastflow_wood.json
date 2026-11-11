@@ -1,0 +1,80 @@
+{
+  "model": "fastflow",
+  "category": "wood",
+  "input_size": 256,
+  "calibration": "wood train/good 247장 (정상만, 증강 없음)",
+  "test_images": 79,
+  "note": "정확도는 256×256·원점수 기준이라 기존 JSON과 조금 다를 수 있음. 속도는 Apple Silicon CPU 1스레드, 정규화 포함",
+  "results": {
+    "pytorch_fp32": {
+      "image_AUROC": 0.9965,
+      "pixel_AUROC": 0.957,
+      "cpu_1thread_ms": 70.1,
+      "size_MB": 26.75,
+      "file": "results/compression/quantized/fastflow/model_fp32.pt",
+      "speedup_vs_pytorch": 1.0,
+      "image_AUROC_drop": 0.0,
+      "pixel_AUROC_drop": 0.0
+    },
+    "onnx_fp32": {
+      "image_AUROC": 0.9965,
+      "pixel_AUROC": 0.957,
+      "cpu_1thread_ms": 154.1,
+      "size_MB": 26.81,
+      "file": "results/compression/quantized/fastflow/model_fp32.onnx",
+      "speedup_vs_pytorch": 0.45,
+      "image_AUROC_drop": 0.0,
+      "pixel_AUROC_drop": 0.0
+    },
+    "onnx_int8": {
+      "image_AUROC": 0.4768,
+      "pixel_AUROC": 0.4692,
+      "cpu_1thread_ms": 54.6,
+      "size_MB": 8.58,
+      "file": "results/compression/quantized/fastflow/model_int8.onnx",
+      "speedup_vs_pytorch": 1.28,
+      "image_AUROC_drop": 0.5197,
+      "pixel_AUROC_drop": 0.4878
+    },
+    "onnx_int8_backbone": {
+      "image_AUROC": 0.9728,
+      "pixel_AUROC": 0.8993,
+      "cpu_1thread_ms": 101.3,
+      "size_MB": 18.86,
+      "file": "results/compression/quantized/fastflow/model_int8_backbone.onnx",
+      "speedup_vs_pytorch": 0.69,
+      "image_AUROC_drop": 0.0237,
+      "pixel_AUROC_drop": 0.0577
+    },
+    "openvino_fp32": {
+      "image_AUROC": 0.9965,
+      "pixel_AUROC": 0.9568,
+      "cpu_1thread_ms": 61.0,
+      "size_MB": 27.14,
+      "file": "results/compression/quantized/fastflow/model_fp32.xml",
+      "speedup_vs_pytorch": 1.15,
+      "image_AUROC_drop": 0.0,
+      "pixel_AUROC_drop": 0.0002
+    },
+    "openvino_int8": {
+      "image_AUROC": 0.5,
+      "pixel_AUROC": 0.4142,
+      "cpu_1thread_ms": 71.8,
+      "size_MB": 10.39,
+      "file": "results/compression/quantized/fastflow/model_int8.xml",
+      "speedup_vs_pytorch": 0.98,
+      "image_AUROC_drop": 0.4965,
+      "pixel_AUROC_drop": 0.5428
+    },
+    "openvino_int8_backbone": {
+      "image_AUROC": 0.9965,
+      "pixel_AUROC": 0.9573,
+      "cpu_1thread_ms": 60.4,
+      "size_MB": 19.27,
+      "file": "results/compression/quantized/fastflow/model_int8_backbone.xml",
+      "speedup_vs_pytorch": 1.16,
+      "image_AUROC_drop": 0.0,
+      "pixel_AUROC_drop": -0.0003
+    }
+  }
+}

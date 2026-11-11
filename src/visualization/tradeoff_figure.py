@@ -93,7 +93,7 @@ LEFT_OFFSET = {"RegAD (K=2)": (6, 8), "PatchCore MobileNetV3 1%": (-26, -12), "P
 
 def plot(data: list[dict]) -> Path:
     fig, axes = plt.subplots(1, 2, figsize=(13, 5.4))
-    for ax, key, xlabel in [(axes[0], "cpu1_ms", "CPU 1스레드 추론 시간 (ms, 로그) — 엣지 근사"),
+    for ax, key, xlabel in [(axes[0], "cpu1_ms", "CPU 1스레드 추론 시간 (ms, 로그) — 저사양 근사"),
                             (axes[1], "size_MB", "모델 크기 (MB, 로그) — 메모리 뱅크·가우시안 포함")]:
         for group, color in GROUPS.items():
             pts = [d for d in data if d["group"] == group]

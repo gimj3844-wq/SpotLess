@@ -382,6 +382,73 @@
         }
       ],
       "checkpoint": "results/RegAD/wood/k2/model.pt"
+    },
+    "patchcore_mnv3_kshot": {
+      "mean": {
+        "image_AUROC": 0.9886,
+        "image_F1Score": 0.9643,
+        "pixel_AUROC": 0.941,
+        "pixel_F1Score": 0.4863,
+        "adapt_and_test_seconds": 14.9,
+        "memory_bank_MB": 2.375,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0026,
+        "image_F1Score": 0.0074,
+        "pixel_AUROC": 0.0019,
+        "pixel_F1Score": 0.0044,
+        "adapt_and_test_seconds": 0.2828,
+        "memory_bank_MB": 0.0,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.9877192974090576,
+          "image_F1Score": 0.9593495726585388,
+          "pixel_AUROC": 0.9409997463226318,
+          "pixel_F1Score": 0.48547831177711487,
+          "adapt_and_test_seconds": 15.3,
+          "memory_bank_MB": 2.375,
+          "seed": 0,
+          "support": [
+            "066.png",
+            "125.png",
+            "156.png",
+            "207.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9859648942947388,
+          "image_F1Score": 0.9586777091026306,
+          "pixel_AUROC": 0.938701868057251,
+          "pixel_F1Score": 0.48146557807922363,
+          "adapt_and_test_seconds": 14.7,
+          "memory_bank_MB": 2.375,
+          "seed": 1,
+          "support": [
+            "115.png",
+            "125.png",
+            "185.png",
+            "234.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.99210524559021,
+          "image_F1Score": 0.9747899174690247,
+          "pixel_AUROC": 0.9432636499404907,
+          "pixel_F1Score": 0.4920459985733032,
+          "adapt_and_test_seconds": 14.7,
+          "memory_bank_MB": 2.375,
+          "seed": 2,
+          "support": [
+            "026.png",
+            "064.png",
+            "073.png",
+            "204.png"
+          ]
+        }
+      ]
     }
   },
   "reference": {

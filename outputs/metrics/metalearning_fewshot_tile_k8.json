@@ -454,6 +454,85 @@
         }
       ],
       "checkpoint": "results/RegAD/tile/k2/model.pt"
+    },
+    "patchcore_mnv3_kshot": {
+      "mean": {
+        "image_AUROC": 1.0,
+        "image_F1Score": 0.994,
+        "pixel_AUROC": 0.9583,
+        "pixel_F1Score": 0.6522,
+        "adapt_and_test_seconds": 30.1333,
+        "memory_bank_MB": 4.75,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0,
+        "image_F1Score": 0.0,
+        "pixel_AUROC": 0.0009,
+        "pixel_F1Score": 0.0028,
+        "adapt_and_test_seconds": 0.2625,
+        "memory_bank_MB": 0.0,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 1.0,
+          "image_F1Score": 0.9940119981765747,
+          "pixel_AUROC": 0.9589025378227234,
+          "pixel_F1Score": 0.6561639308929443,
+          "adapt_and_test_seconds": 30.5,
+          "memory_bank_MB": 4.75,
+          "seed": 0,
+          "support": [
+            "003.png",
+            "009.png",
+            "017.png",
+            "060.png",
+            "069.png",
+            "115.png",
+            "142.png",
+            "189.png"
+          ]
+        },
+        {
+          "image_AUROC": 1.0,
+          "image_F1Score": 0.9940119981765747,
+          "pixel_AUROC": 0.9589947462081909,
+          "pixel_F1Score": 0.6509727835655212,
+          "adapt_and_test_seconds": 29.9,
+          "memory_bank_MB": 4.75,
+          "seed": 1,
+          "support": [
+            "007.png",
+            "032.png",
+            "105.png",
+            "114.png",
+            "169.png",
+            "188.png",
+            "214.png",
+            "218.png"
+          ]
+        },
+        {
+          "image_AUROC": 1.0,
+          "image_F1Score": 0.9940119981765747,
+          "pixel_AUROC": 0.9571030139923096,
+          "pixel_F1Score": 0.649570107460022,
+          "adapt_and_test_seconds": 30.0,
+          "memory_bank_MB": 4.75,
+          "seed": 2,
+          "support": [
+            "021.png",
+            "024.png",
+            "058.png",
+            "067.png",
+            "093.png",
+            "103.png",
+            "185.png",
+            "186.png"
+          ]
+        }
+      ]
     }
   },
   "reference": {

@@ -11,7 +11,7 @@ Claude Code는 이 폴더에서 작업을 시작할 때마다 이 파일을 읽�
 - 핵심 문제: 드론·로봇 등 모빌리티 기기 표면의 흠집·래핑 불량 같은 미세 결함을, 정상 이미지만 학습하는 비지도 이상 탐지(Anomaly Detection)로 자동 탐지·시각화
 - 비교 축 1: 비지도 이상 탐지 3종(Autoencoder·PatchCore·EfficientAD) vs 지도 학습 CNN(ResNet) 베이스라인
 - 비교 축 2: 백본 경량화(WideResNet-50 → ResNet-18 → MobileNetV3) + PatchCore coreset 축소 + 사후 양자화(PTQ, FP32→INT8, ONNX·OpenVINO)로 서버(GPU) vs 엣지(CPU) 디바이스별 정확도-속도-크기 트레이드오프 분석
-- 최종 산출물: 이미지 업로드 → 결함 판별 → 히트맵 시각화 → 기법·디바이스별 성능 비교를 보여주는 웹 대시보드(Streamlit), 여유 시 라즈베리파이 실물 배포
+- 최종 산출물: 이미지 업로드 → 결함 판별 → 히트맵 시각화 → 기법·디바이스별 성능 비교를 보여주는 웹 대시보드(Streamlit). **라즈베리파이 실물 배포는 하지 않기로 결정(11/11)** — CPU 1스레드 측정은 "저사양 기기 근사"로 부른다
 
 ## 팀 구성 및 역할 분담
 
@@ -109,7 +109,7 @@ SpotLess/
 | 10주차 | 중간 보고 — 정확도·오인식률·AUROC·추론속도·모델크기 비교 |
 | 11주차 | 사후 양자화(ONNX/OpenVINO) 및 디바이스 등급별(GPU/CPU) 성능 측정 |
 | 12주차 | 웹 대시보드 구현 (업로드→판정→히트맵, 디바이스 토글·성능 비교) |
-| 13주차 | 대시보드 고도화 및 (여유 시) 라즈베리파이 실물 배포 시연 |
+| 13주차 | 대시보드 고도화, 시연 리허설, 발표 PPT 작성 시작 (라즈베리파이 배포는 하지 않음) |
 | 14주차 | 시스템 통합·테스트 (Weflo 실데이터 제공 시 도메인 적응 적용) |
 | 15주차 | 최종 발표 및 보고서 제출 |
 
@@ -119,7 +119,7 @@ SpotLess/
 
 1. **불량(결함) 데이터 확보의 불확실성**: Weflo 실데이터 제공 시점·규모가 불확실 → 공개 데이터셋(MVTec AD)으로 파이프라인·평가 체계를 먼저 완성하고, 실데이터 확보 시 순차적으로 도메인 적응 적용
 2. **경량화에 따른 정확도 저하 폭 예측의 어려움** → 백본 교체 → coreset 축소 → 양자화 순으로 단계적 소거법(ablation) 실험을 진행해 각 기법의 영향을 분리 분석
-3. **엣지 환경 성능 측정의 한계** (실물 라즈베리파이 없이 CPU 스레드 제한으로 근사) → 우선 CPU 단일 스레드 제한 실험으로 상대적 경향 확인, 여유 있는 13주차에 라즈베리파이 실물 배포로 교차 검증
+3. **엣지 환경 성능 측정의 한계** (실물 라즈베리파이 없이 CPU 스레드 제한으로 근사) → CPU 단일 스레드 제한 실험으로 상대적 경향 확인 (제안서에는 13주차 라즈베리파이 교차 검증이 있었으나 11/11 팀 결정으로 하지 않음)
 
 ## 참고 문헌 핵심
 
@@ -167,6 +167,16 @@ SpotLess/
 - coreset 선택(greedy k-center)이 학습 시간 대부분: 10%는 MPS에서 약 35분, 1%는 약 5분. **덮개를 닫으면 caffeinate로도 잠자기를 막지 못하므로** 긴 실행은 전원 연결·덮개 열기
 - anomalib 체크포인트는 PyTorch 2.6+에서 `load_from_checkpoint(..., weights_only=False)`로 열어야 함 (직접 학습한 파일만)
 - 결과 요약: coreset 1%로 줄여도 Image AUROC 유지(0.98~0.99). MobileNetV3가 Pixel AUROC 최고(0.949)이면서 13MB. FPR은 정상 테스트 19장뿐이라 1장 = 0.053 차이이므로 참고용
+
+## 11주차: 경량 PatchCore few-shot · 사후 양자화 (11/11)
+
+- few-shot: `fewshot_eval.py`에 `patchcore_mnv3_kshot`(MobileNetV3, blocks.2·4, K장 메모리 뱅크, 재학습 없음) 추가. 비교표 `python src/visualization/fewshot_patchcore_table.py` → `outputs/metrics/fewshot_patchcore_backbones.csv`. tile K=2 Image 1.000·Pixel 0.956 (WRN-50과 같음), wood는 WRN-50보다 Pixel +0.015~0.02, 메모리 뱅크 1.2~4.8MB
+- 탑재 모델 제안: 경량화 PatchCore(MobileNetV3) — 정확도는 FastFlow와 0.01 안팎 차이, 재학습 없이 새 제품 적응 가능. FastFlow는 고정 제품용 대안 (팀 회의에서 확정)
+- 양자화: `python src/compression/quantize.py` → `outputs/metrics/quantization_<모델>_wood.json`, 요약 `quantization_summary_wood.csv`, 변환 파일 `results/compression/quantized/`. MobileNetV3 PatchCore(coreset 1%) 체크포인트는 `results/compression/patchcore_mnv3_cs0.01_wood.ckpt`에 저장
+  - **보정은 정상 학습 이미지만** 사용 (anomalib export의 INT8_PTQ는 테스트셋으로 보정해 누수). anomalib 내보내기 그래프는 점수를 0~1로 잘라 AUROC를 왜곡하므로 원점수 그래프를 직접 만듦
+  - 결과(Apple Silicon CPU 1스레드): **INT8은 이 CPU에서 속도 이득이 거의 없고 크기만 줄어듦**. 그래프 전체 INT8은 FastFlow를 망가뜨림(AUROC 약 0.5) → 백본만 INT8로 해야 유지. 가장 좋은 탑재 형식은 PatchCore = ONNX Runtime FP32(54ms, 6MB, 정확도 동일), FastFlow = OpenVINO FP32(61ms) 또는 OpenVINO 백본 INT8(60ms, 19MB, 정확도 동일)
+  - onnxruntime 1.31 채널별 양자화는 FastFlow LayerNorm bias에서 오류 → FastFlow만 텐서 단위
+  - 필요 패키지 onnx·onnxruntime·openvino·nncf (requirements.txt에 추가)
 
 ## 작업 시 참고 사항
 
