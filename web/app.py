@@ -308,31 +308,52 @@ def render_model_comparison() -> None:
     st.dataframe(pd.DataFrame(table_rows).set_index("모델").style.format("{:.4f}"), use_container_width=True)
 
     st.markdown("#### 검사 목적에 따른 모델 선택")
-    st.caption("wood 실험 기준의 두 후보입니다. 최종 선택은 양자화 결과까지 확인한 뒤 결정합니다.")
+    st.caption("기본 검사·새 제품 등록은 경량 PatchCore를 기준으로 설계하고, FastFlow는 고정 제품의 성능 비교 모델로 둡니다.")
 
-    tradeoff_path = METRICS_DIR / "tradeoff_summary_wood.csv"
-    if tradeoff_path.exists():
-        tradeoff_df = pd.read_csv(tradeoff_path)
-        fastflow_rows = tradeoff_df.loc[tradeoff_df["name"] == "FastFlow"]
-        lightweight_rows = tradeoff_df.loc[tradeoff_df["name"] == "PatchCore MobileNetV3 1%"]
-        if not fastflow_rows.empty and not lightweight_rows.empty:
-            fastflow = fastflow_rows.iloc[0]
-            lightweight = lightweight_rows.iloc[0]
-            guide_cols = st.columns(2)
-            with guide_cols[0]:
-                st.markdown("**위치 성능·속도 우선 · FastFlow**")
-                st.metric("Pixel AUROC", f"{fastflow['pixel_AUROC']:.3f}")
-                st.caption(f"{fastflow['size_MB']:.1f} MB · CPU 1스레드 {fastflow['cpu1_ms']:.0f} ms/장")
-            with guide_cols[1]:
-                st.markdown("**작은 모델 크기 우선 · 경량 PatchCore**")
-                st.metric("Pixel AUROC", f"{lightweight['pixel_AUROC']:.3f}")
-                st.caption(f"{lightweight['size_MB']:.1f} MB · CPU 1스레드 {lightweight['cpu1_ms']:.0f} ms/장")
-                if float(lightweight["cpu1_ms"]) > 100:
-                    st.caption("가장 작지만 CPU 100ms 목표를 약간 넘습니다.")
-        else:
-            st.info("모델 비교 자료를 찾지 못했습니다.")
+    patchcore_quant_path = METRICS_DIR / "quantization_patchcore_mnv3_wood.json"
+    fastflow_quant_path = METRICS_DIR / "quantization_fastflow_wood.json"
+    try:
+        patchcore_quant = json.loads(patchcore_quant_path.read_text(encoding="utf-8"))["results"]["onnx_fp32"]
+        fastflow_quant = json.loads(fastflow_quant_path.read_text(encoding="utf-8"))["results"]["onnx_fp32"]
+    except (OSError, json.JSONDecodeError, KeyError, TypeError):
+        patchcore_quant = fastflow_quant = None
+
+    if patchcore_quant and fastflow_quant:
+        guide_cols = st.columns(2)
+        with guide_cols[0]:
+            st.markdown("**기본 모델 · 경량 PatchCore**")
+            st.caption("MobileNetV3 · ONNX Runtime FP32")
+            st.metric("wood Pixel AUROC", f"{patchcore_quant['pixel_AUROC']:.3f}")
+            st.caption(
+                f"{patchcore_quant['size_MB']:.1f} MB · CPU 1스레드 "
+                f"{patchcore_quant['cpu_1thread_ms']:.0f} ms/장"
+            )
+        with guide_cols[1]:
+            st.markdown("**비교 대안 · FastFlow**")
+            st.caption("wood에서 결함 위치 점수가 가장 높았던 모델 · ONNX Runtime FP32")
+            st.metric("wood Pixel AUROC", f"{fastflow_quant['pixel_AUROC']:.3f}")
+            st.caption(
+                f"{fastflow_quant['size_MB']:.1f} MB · CPU 1스레드 "
+                f"{fastflow_quant['cpu_1thread_ms']:.0f} ms/장"
+            )
+        st.caption("속도는 보고된 CPU 1스레드 실험 환경의 측정값이며, 실제 검사 장비에서는 달라질 수 있습니다.")
+
+        missing_artifacts = [
+            ("경량 PatchCore ONNX FP32", patchcore_quant.get("file")),
+            ("FastFlow ONNX FP32", fastflow_quant.get("file")),
+        ]
+        missing_artifacts = [
+            label for label, relative_path in missing_artifacts
+            if relative_path and not (PROJECT_ROOT / relative_path).exists()
+        ]
+        if missing_artifacts:
+            st.info(
+                "위 수치는 저장된 실험 기록입니다. 현재 저장소에는 "
+                + ", ".join(missing_artifacts)
+                + " 실행 파일이 없어 직접 업로드 추론에는 아직 연결되지 않았습니다."
+            )
     else:
-        st.info("모델 비교 자료를 찾지 못했습니다.")
+        st.info("ONNX 비교 결과 파일을 찾지 못했습니다.")
 
     st.markdown("#### 결함 이미지 결과 비교")
     st.caption("PatchCore, EfficientAD, PaDiM, FastFlow와 WinCLIP의 결함 시각화 결과를 비교합니다.")
