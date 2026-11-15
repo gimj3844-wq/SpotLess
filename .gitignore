@@ -15,3 +15,6 @@ __pycache__/
 
 # macOS
 .DS_Store
+
+# 대시보드 탑재용 배포 파일은 작아서(약 8 MB) git에 포함 (src/deploy/patchcore_onnx.py export로 생성)
+!deploy/**/*.onnx

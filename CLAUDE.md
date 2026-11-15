@@ -178,6 +178,14 @@ SpotLess/
   - onnxruntime 1.31 채널별 양자화는 FastFlow LayerNorm bias에서 오류 → FastFlow만 텐서 단위
   - 필요 패키지 onnx·onnxruntime·openvino·nncf (requirements.txt에 추가)
 
+## 대시보드 탑재: 경량 PatchCore ONNX 배포 (11/15)
+
+- `deploy/patchcore_mnv3/` (git 포함, 약 8 MB — `.gitignore`에서 `deploy/**/*.onnx`만 예외): `score.onnx`(입력 image + memory_bank → 점수·히트맵), `embed.onnx`(image → 패치 특징), `banks/<제품>.npy`, `meta.json`(제품별 임계값·표시 범위)
+- 실행 코드 `src/deploy/patchcore_onnx.py`의 `PatchCoreONNX` (onnxruntime·numpy·Pillow만, torch 불필요): `predict(사진, product)`, `register_product(이름, 정상 사진 2장 이상)`. 메모리 뱅크를 입력으로 받아 제품이 바뀌어도 ONNX 하나로 판정
+- 새 제품 임계값: 정상 사진 leave-one-out 최대 점수 × 1.1 (결함 사진 없이 정함). tile 정상 2장 검증: Image AUROC 1.000, Pixel 0.957, FPR 0.00, FNR 0.048, 등록 0.2초 → `outputs/metrics/deploy_patchcore_mnv3_verify.json`
+- wood 임계값 31.6은 anomalib이 테스트셋으로 정한 값이라 낙관적. 재생성: `python src/deploy/patchcore_onnx.py export` (체크포인트 `results/compression/patchcore_mnv3_cs0.01_wood.ckpt` 필요), 검증: `... verify`
+- 주의: 저장소 루트 `deploy/`(배포 파일)와 `src/deploy/`(코드)는 이름이 같아, 대시보드에서는 `sys.path.insert(0, src)` 후 `from deploy.patchcore_onnx import PatchCoreONNX`로 불러온다
+
 ## 작업 시 참고 사항
 
 - 코드 작성 시 위 증강 방침·폴더 구조·카테고리 결정을 기본값으로 따를 것

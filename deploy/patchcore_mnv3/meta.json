@@ -1,0 +1,14 @@
+{
+  "model": "PatchCore MobileNetV3-Large (blocks.2·blocks.4), coreset 1%, num_neighbors 9",
+  "input": "RGB 256×256, 0~1 (ImageNet 정규화는 그래프 안에 포함)",
+  "source_checkpoint": "results/compression/patchcore_mnv3_cs0.01_wood.ckpt",
+  "products": {
+    "wood": {
+      "threshold": 31.599628448486328,
+      "display_min": 24.036108016967773,
+      "display_max": 71.25183868408203,
+      "source": "정상 247장 coreset 1%, 임계값 = anomalib F1 최대 임계값 (테스트셋 기준이라 낙관적)",
+      "memory_bank_rows": 2529
+    }
+  }
+}

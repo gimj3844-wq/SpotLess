@@ -1,0 +1,40 @@
+{
+  "wood": {
+    "image_AUROC": 0.9816,
+    "pixel_AUROC": 0.9483,
+    "FPR": 0.105,
+    "FNR": 0.033,
+    "median_ms_all_threads": 17.7,
+    "test_images": 79,
+    "cpu_1thread_ms": 54.8
+  },
+  "tile_k2": {
+    "image_AUROC": 1.0,
+    "pixel_AUROC": 0.9567,
+    "FPR": 0.0,
+    "FNR": 0.048,
+    "median_ms_all_threads": 15.5,
+    "test_images": 117,
+    "support": [
+      "146.png",
+      "194.png"
+    ],
+    "threshold": 34.38
+  },
+  "tile_k4": {
+    "image_AUROC": 0.9996,
+    "pixel_AUROC": 0.9568,
+    "FPR": 0.0,
+    "FNR": 0.107,
+    "median_ms_all_threads": 20.8,
+    "test_images": 117,
+    "support": [
+      "062.png",
+      "117.png",
+      "145.png",
+      "193.png"
+    ],
+    "threshold": 34.86
+  },
+  "register_2_images_seconds_1thread": 0.22
+}
