@@ -36,6 +36,8 @@ SNIPPETS = {
     "autoencoder": ("src/models/autoencoder.py",
                     [("    def forward(self, image", 7), ("    def training_step(self", 4)]),
     "quantize": ("src/compression/quantize.py", [("    # OpenVINO FP32 → NNCF INT8", 10)]),
+    "fewshot_mnv3": ("src/metalearning/fewshot_eval.py", [('    if method == "patchcore_kshot":', 7)]),
+    "register_product": ("src/deploy/patchcore_onnx.py", [("    def register_product", 14)]),
 }
 
 # 어두운 에디터 테마 (VS Code Dark+ 계열)
