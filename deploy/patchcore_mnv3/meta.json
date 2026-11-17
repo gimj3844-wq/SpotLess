@@ -8,7 +8,29 @@
       "display_min": 24.036108016967773,
       "display_max": 71.25183868408203,
       "source": "정상 247장 coreset 1%, 임계값 = anomalib F1 최대 임계값 (테스트셋 기준이라 낙관적)",
-      "memory_bank_rows": 2529
+      "memory_bank_rows": 2529,
+      "int8_score_ratio": 1.0767,
+      "threshold_int8": 34.023048058064354
+    }
+  },
+  "formats": {
+    "fp32": {
+      "wood_image_AUROC": 0.9816,
+      "wood_pixel_AUROC": 0.9483,
+      "cpu_1thread_ms": 55.0,
+      "measured_on": "MacBook Air (Apple Silicon) CPU 1스레드, 1장 중앙값"
+    },
+    "int8": {
+      "wood_image_AUROC": 0.9693,
+      "wood_pixel_AUROC": 0.9446,
+      "cpu_1thread_ms": 46.9,
+      "measured_on": "MacBook Air (Apple Silicon) CPU 1스레드, 1장 중앙값"
+    },
+    "reference": {
+      "pytorch_fp32_cpu_1thread_ms": 105.1,
+      "pytorch_fp32_size_MB": 13.02,
+      "server_gpu_mps_ms": 20.2,
+      "source": "11주차 quantization_patchcore_mnv3_wood.json, benchmark(compression_patchcore_mobilenetv3_large_100_cs0.01_wood.json)"
     }
   }
 }

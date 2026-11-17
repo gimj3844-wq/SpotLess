@@ -182,7 +182,10 @@ SpotLess/
 
 - `deploy/patchcore_mnv3/` (git 포함, 약 8 MB — `.gitignore`에서 `deploy/**/*.onnx`만 예외): `score.onnx`(입력 image + memory_bank → 점수·히트맵), `embed.onnx`(image → 패치 특징), `banks/<제품>.npy`, `meta.json`(제품별 임계값·표시 범위)
 - 실행 코드 `src/deploy/patchcore_onnx.py`의 `PatchCoreONNX` (onnxruntime·numpy·Pillow만, torch 불필요): `predict(사진, product)`, `register_product(이름, 정상 사진 2장 이상)`. 메모리 뱅크를 입력으로 받아 제품이 바뀌어도 ONNX 하나로 판정
-- 새 제품 임계값: 정상 사진 leave-one-out 최대 점수 × 1.1 (결함 사진 없이 정함). tile 정상 2장 검증: Image AUROC 1.000, Pixel 0.957, FPR 0.00, FNR 0.048, 등록 0.2초 → `outputs/metrics/deploy_patchcore_mnv3_verify.json`
+- 새 제품 임계값: 정상 사진 leave-one-out 최대 점수 × 여유 계수 (결함 사진 없이 정함). 등록 0.2초
+- 여유 계수 검증(12주차, `src/deploy/verify_threshold.py` → `deploy_threshold_margin.json/csv`, tile·wood × K=2·4·8 × 시드 3): AUROC는 tile 1.000/0.957, wood 0.988/0.939로 좋지만 **임계값은 제품마다 안 맞음**. tile로 고른 ×1.05가 wood에선 FPR 0.31 (wood 나뭇결 편차가 커서 정상 몇 장으로는 정상 점수 범위를 1.2~1.5배 작게 추정). → 기본값 ×1.2(두 카테고리 균형 정확도 0.93 이상, wood 결과까지 보고 정한 값)로 바꾸고, 대시보드에서 `set_margin`·`predict(threshold=...)`로 조정
+- 실행 형식: `score_int8.onnx`(백본만 INT8, 1.1 MB, 47 ms, wood 0.969/0.945) — `predict(..., fmt="int8")`. INT8은 점수가 약 1.08배 높게 나와 **형식별 임계값**을 둠 (wood는 정상 학습 이미지의 INT8/FP32 점수 비율로 환산, 새 제품은 등록 때 형식별 leave-one-out). 측정값은 `meta.json`의 `formats` (`python src/deploy/patchcore_onnx.py export_int8`)
+- `register_product(..., persist=False)`면 파일에 쓰지 않음 (시연 중 저장소가 바뀌지 않게). tile 정상 2장(×1.2) 검증: Image 1.000, Pixel 0.957, FPR 0.00 → `deploy_patchcore_mnv3_verify.json`
 - wood 임계값 31.6은 anomalib이 테스트셋으로 정한 값이라 낙관적. 재생성: `python src/deploy/patchcore_onnx.py export` (체크포인트 `results/compression/patchcore_mnv3_cs0.01_wood.ckpt` 필요), 검증: `... verify`
 - 주의: 저장소 루트 `deploy/`(배포 파일)와 `src/deploy/`(코드)는 이름이 같아, 대시보드에서는 `sys.path.insert(0, src)` 후 `from deploy.patchcore_onnx import PatchCoreONNX`로 불러온다
 

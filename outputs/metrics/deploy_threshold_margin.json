@@ -1,0 +1,1287 @@
+{
+  "rule": "tile에서 균형 정확도 평균 최대(같으면 FPR 낮은 쪽)인 계수를 고르고 다른 카테고리로 확인",
+  "chosen_margin": 1.05,
+  "current_margin": 1.1,
+  "at_chosen": {
+    "tile": {
+      "category": "tile",
+      "K": "all",
+      "margin": 1.05,
+      "FPR": 0.0236,
+      "FNR": 0.0159,
+      "balanced_acc": 0.9803
+    },
+    "wood": {
+      "category": "wood",
+      "K": "all",
+      "margin": 1.05,
+      "FPR": 0.3099,
+      "FNR": 0.0111,
+      "balanced_acc": 0.8395
+    }
+  },
+  "at_current": {
+    "tile": {
+      "category": "tile",
+      "K": "all",
+      "margin": 1.1,
+      "FPR": 0.0034,
+      "FNR": 0.0397,
+      "balanced_acc": 0.9784
+    },
+    "wood": {
+      "category": "wood",
+      "K": "all",
+      "margin": 1.1,
+      "FPR": 0.2164,
+      "FNR": 0.0222,
+      "balanced_acc": 0.8807
+    }
+  },
+  "summary": [
+    {
+      "category": "tile",
+      "K": 2,
+      "margin": 1.0,
+      "FPR": 0.101,
+      "FNR": 0.004,
+      "balanced_acc": 0.9475
+    },
+    {
+      "category": "tile",
+      "K": 4,
+      "margin": 1.0,
+      "FPR": 0.0606,
+      "FNR": 0.0119,
+      "balanced_acc": 0.9637
+    },
+    {
+      "category": "tile",
+      "K": 8,
+      "margin": 1.0,
+      "FPR": 0.0202,
+      "FNR": 0.0,
+      "balanced_acc": 0.9899
+    },
+    {
+      "category": "tile",
+      "K": "all",
+      "margin": 1.0,
+      "FPR": 0.0606,
+      "FNR": 0.0053,
+      "balanced_acc": 0.967
+    },
+    {
+      "category": "tile",
+      "K": 2,
+      "margin": 1.05,
+      "FPR": 0.0404,
+      "FNR": 0.0159,
+      "balanced_acc": 0.9719
+    },
+    {
+      "category": "tile",
+      "K": 4,
+      "margin": 1.05,
+      "FPR": 0.0202,
+      "FNR": 0.0198,
+      "balanced_acc": 0.98
+    },
+    {
+      "category": "tile",
+      "K": 8,
+      "margin": 1.05,
+      "FPR": 0.0101,
+      "FNR": 0.0119,
+      "balanced_acc": 0.989
+    },
+    {
+      "category": "tile",
+      "K": "all",
+      "margin": 1.05,
+      "FPR": 0.0236,
+      "FNR": 0.0159,
+      "balanced_acc": 0.9803
+    },
+    {
+      "category": "tile",
+      "K": 2,
+      "margin": 1.1,
+      "FPR": 0.0101,
+      "FNR": 0.0436,
+      "balanced_acc": 0.9731
+    },
+    {
+      "category": "tile",
+      "K": 4,
+      "margin": 1.1,
+      "FPR": 0.0,
+      "FNR": 0.0436,
+      "balanced_acc": 0.9781
+    },
+    {
+      "category": "tile",
+      "K": 8,
+      "margin": 1.1,
+      "FPR": 0.0,
+      "FNR": 0.0317,
+      "balanced_acc": 0.9841
+    },
+    {
+      "category": "tile",
+      "K": "all",
+      "margin": 1.1,
+      "FPR": 0.0034,
+      "FNR": 0.0397,
+      "balanced_acc": 0.9784
+    },
+    {
+      "category": "tile",
+      "K": 2,
+      "margin": 1.2,
+      "FPR": 0.0,
+      "FNR": 0.119,
+      "balanced_acc": 0.9405
+    },
+    {
+      "category": "tile",
+      "K": 4,
+      "margin": 1.2,
+      "FPR": 0.0,
+      "FNR": 0.1071,
+      "balanced_acc": 0.9464
+    },
+    {
+      "category": "tile",
+      "K": 8,
+      "margin": 1.2,
+      "FPR": 0.0,
+      "FNR": 0.0714,
+      "balanced_acc": 0.9643
+    },
+    {
+      "category": "tile",
+      "K": "all",
+      "margin": 1.2,
+      "FPR": 0.0,
+      "FNR": 0.0992,
+      "balanced_acc": 0.9504
+    },
+    {
+      "category": "tile",
+      "K": 2,
+      "margin": 1.3,
+      "FPR": 0.0,
+      "FNR": 0.2738,
+      "balanced_acc": 0.8631
+    },
+    {
+      "category": "tile",
+      "K": 4,
+      "margin": 1.3,
+      "FPR": 0.0,
+      "FNR": 0.2103,
+      "balanced_acc": 0.8948
+    },
+    {
+      "category": "tile",
+      "K": 8,
+      "margin": 1.3,
+      "FPR": 0.0,
+      "FNR": 0.2143,
+      "balanced_acc": 0.8929
+    },
+    {
+      "category": "tile",
+      "K": "all",
+      "margin": 1.3,
+      "FPR": 0.0,
+      "FNR": 0.2328,
+      "balanced_acc": 0.8836
+    },
+    {
+      "category": "tile",
+      "K": 2,
+      "margin": 1.5,
+      "FPR": 0.0,
+      "FNR": 0.6151,
+      "balanced_acc": 0.6925
+    },
+    {
+      "category": "tile",
+      "K": 4,
+      "margin": 1.5,
+      "FPR": 0.0,
+      "FNR": 0.5516,
+      "balanced_acc": 0.7242
+    },
+    {
+      "category": "tile",
+      "K": 8,
+      "margin": 1.5,
+      "FPR": 0.0,
+      "FNR": 0.5595,
+      "balanced_acc": 0.7203
+    },
+    {
+      "category": "tile",
+      "K": "all",
+      "margin": 1.5,
+      "FPR": 0.0,
+      "FNR": 0.5754,
+      "balanced_acc": 0.7123
+    },
+    {
+      "category": "wood",
+      "K": 2,
+      "margin": 1.0,
+      "FPR": 0.5088,
+      "FNR": 0.0111,
+      "balanced_acc": 0.7401
+    },
+    {
+      "category": "wood",
+      "K": 4,
+      "margin": 1.0,
+      "FPR": 0.4913,
+      "FNR": 0.0,
+      "balanced_acc": 0.7544
+    },
+    {
+      "category": "wood",
+      "K": 8,
+      "margin": 1.0,
+      "FPR": 0.3684,
+      "FNR": 0.0,
+      "balanced_acc": 0.8158
+    },
+    {
+      "category": "wood",
+      "K": "all",
+      "margin": 1.0,
+      "FPR": 0.4562,
+      "FNR": 0.0037,
+      "balanced_acc": 0.7701
+    },
+    {
+      "category": "wood",
+      "K": 2,
+      "margin": 1.05,
+      "FPR": 0.3333,
+      "FNR": 0.0222,
+      "balanced_acc": 0.8222
+    },
+    {
+      "category": "wood",
+      "K": 4,
+      "margin": 1.05,
+      "FPR": 0.3509,
+      "FNR": 0.0,
+      "balanced_acc": 0.8246
+    },
+    {
+      "category": "wood",
+      "K": 8,
+      "margin": 1.05,
+      "FPR": 0.2456,
+      "FNR": 0.0111,
+      "balanced_acc": 0.8716
+    },
+    {
+      "category": "wood",
+      "K": "all",
+      "margin": 1.05,
+      "FPR": 0.3099,
+      "FNR": 0.0111,
+      "balanced_acc": 0.8395
+    },
+    {
+      "category": "wood",
+      "K": 2,
+      "margin": 1.1,
+      "FPR": 0.2456,
+      "FNR": 0.0333,
+      "balanced_acc": 0.8605
+    },
+    {
+      "category": "wood",
+      "K": 4,
+      "margin": 1.1,
+      "FPR": 0.2632,
+      "FNR": 0.0167,
+      "balanced_acc": 0.8601
+    },
+    {
+      "category": "wood",
+      "K": 8,
+      "margin": 1.1,
+      "FPR": 0.1404,
+      "FNR": 0.0167,
+      "balanced_acc": 0.9215
+    },
+    {
+      "category": "wood",
+      "K": "all",
+      "margin": 1.1,
+      "FPR": 0.2164,
+      "FNR": 0.0222,
+      "balanced_acc": 0.8807
+    },
+    {
+      "category": "wood",
+      "K": 2,
+      "margin": 1.2,
+      "FPR": 0.0877,
+      "FNR": 0.0667,
+      "balanced_acc": 0.9228
+    },
+    {
+      "category": "wood",
+      "K": 4,
+      "margin": 1.2,
+      "FPR": 0.1053,
+      "FNR": 0.0444,
+      "balanced_acc": 0.9252
+    },
+    {
+      "category": "wood",
+      "K": 8,
+      "margin": 1.2,
+      "FPR": 0.0702,
+      "FNR": 0.0444,
+      "balanced_acc": 0.9427
+    },
+    {
+      "category": "wood",
+      "K": "all",
+      "margin": 1.2,
+      "FPR": 0.0877,
+      "FNR": 0.0518,
+      "balanced_acc": 0.9302
+    },
+    {
+      "category": "wood",
+      "K": 2,
+      "margin": 1.3,
+      "FPR": 0.0351,
+      "FNR": 0.1222,
+      "balanced_acc": 0.9213
+    },
+    {
+      "category": "wood",
+      "K": 4,
+      "margin": 1.3,
+      "FPR": 0.0526,
+      "FNR": 0.0722,
+      "balanced_acc": 0.9376
+    },
+    {
+      "category": "wood",
+      "K": 8,
+      "margin": 1.3,
+      "FPR": 0.0526,
+      "FNR": 0.0944,
+      "balanced_acc": 0.9265
+    },
+    {
+      "category": "wood",
+      "K": "all",
+      "margin": 1.3,
+      "FPR": 0.0468,
+      "FNR": 0.0963,
+      "balanced_acc": 0.9285
+    },
+    {
+      "category": "wood",
+      "K": 2,
+      "margin": 1.5,
+      "FPR": 0.0175,
+      "FNR": 0.2833,
+      "balanced_acc": 0.8496
+    },
+    {
+      "category": "wood",
+      "K": 4,
+      "margin": 1.5,
+      "FPR": 0.0175,
+      "FNR": 0.1833,
+      "balanced_acc": 0.8996
+    },
+    {
+      "category": "wood",
+      "K": 8,
+      "margin": 1.5,
+      "FPR": 0.0,
+      "FNR": 0.2278,
+      "balanced_acc": 0.8861
+    },
+    {
+      "category": "wood",
+      "K": "all",
+      "margin": 1.5,
+      "FPR": 0.0117,
+      "FNR": 0.2315,
+      "balanced_acc": 0.8784
+    }
+  ],
+  "runs": [
+    {
+      "category": "tile",
+      "K": 2,
+      "seed": 0,
+      "support": [
+        "146.png",
+        "194.png"
+      ],
+      "loo_max_score": 31.253,
+      "image_AUROC": 1.0,
+      "pixel_AUROC": 0.9567,
+      "normal_score_max": 30.799,
+      "margins": {
+        "1.0": {
+          "FPR": 0.0,
+          "FNR": 0.0,
+          "balanced_acc": 1.0
+        },
+        "1.05": {
+          "FPR": 0.0,
+          "FNR": 0.0,
+          "balanced_acc": 1.0
+        },
+        "1.1": {
+          "FPR": 0.0,
+          "FNR": 0.0476,
+          "balanced_acc": 0.9762
+        },
+        "1.2": {
+          "FPR": 0.0,
+          "FNR": 0.1071,
+          "balanced_acc": 0.9464
+        },
+        "1.3": {
+          "FPR": 0.0,
+          "FNR": 0.3333,
+          "balanced_acc": 0.8333
+        },
+        "1.5": {
+          "FPR": 0.0,
+          "FNR": 0.6905,
+          "balanced_acc": 0.6548
+        }
+      }
+    },
+    {
+      "category": "tile",
+      "K": 2,
+      "seed": 1,
+      "support": [
+        "108.png",
+        "117.png"
+      ],
+      "loo_max_score": 28.14,
+      "image_AUROC": 1.0,
+      "pixel_AUROC": 0.9581,
+      "normal_score_max": 31.654,
+      "margins": {
+        "1.0": {
+          "FPR": 0.303,
+          "FNR": 0.0,
+          "balanced_acc": 0.8485
+        },
+        "1.05": {
+          "FPR": 0.1212,
+          "FNR": 0.0,
+          "balanced_acc": 0.9394
+        },
+        "1.1": {
+          "FPR": 0.0303,
+          "FNR": 0.0,
+          "balanced_acc": 0.9848
+        },
+        "1.2": {
+          "FPR": 0.0,
+          "FNR": 0.0476,
+          "balanced_acc": 0.9762
+        },
+        "1.3": {
+          "FPR": 0.0,
+          "FNR": 0.0714,
+          "balanced_acc": 0.9643
+        },
+        "1.5": {
+          "FPR": 0.0,
+          "FNR": 0.4286,
+          "balanced_acc": 0.7857
+        }
+      }
+    },
+    {
+      "category": "tile",
+      "K": 2,
+      "seed": 2,
+      "support": [
+        "060.png",
+        "191.png"
+      ],
+      "loo_max_score": 32.193,
+      "image_AUROC": 1.0,
+      "pixel_AUROC": 0.9517,
+      "normal_score_max": 30.312,
+      "margins": {
+        "1.0": {
+          "FPR": 0.0,
+          "FNR": 0.0119,
+          "balanced_acc": 0.994
+        },
+        "1.05": {
+          "FPR": 0.0,
+          "FNR": 0.0476,
+          "balanced_acc": 0.9762
+        },
+        "1.1": {
+          "FPR": 0.0,
+          "FNR": 0.0833,
+          "balanced_acc": 0.9583
+        },
+        "1.2": {
+          "FPR": 0.0,
+          "FNR": 0.2024,
+          "balanced_acc": 0.8988
+        },
+        "1.3": {
+          "FPR": 0.0,
+          "FNR": 0.4167,
+          "balanced_acc": 0.7917
+        },
+        "1.5": {
+          "FPR": 0.0,
+          "FNR": 0.7262,
+          "balanced_acc": 0.6369
+        }
+      }
+    },
+    {
+      "category": "tile",
+      "K": 4,
+      "seed": 0,
+      "support": [
+        "062.png",
+        "117.png",
+        "145.png",
+        "193.png"
+      ],
+      "loo_max_score": 31.694,
+      "image_AUROC": 0.9996,
+      "pixel_AUROC": 0.9568,
+      "normal_score_max": 30.726,
+      "margins": {
+        "1.0": {
+          "FPR": 0.0,
+          "FNR": 0.0357,
+          "balanced_acc": 0.9821
+        },
+        "1.05": {
+          "FPR": 0.0,
+          "FNR": 0.0595,
+          "balanced_acc": 0.9702
+        },
+        "1.1": {
+          "FPR": 0.0,
+          "FNR": 0.1071,
+          "balanced_acc": 0.9464
+        },
+        "1.2": {
+          "FPR": 0.0,
+          "FNR": 0.2262,
+          "balanced_acc": 0.8869
+        },
+        "1.3": {
+          "FPR": 0.0,
+          "FNR": 0.4524,
+          "balanced_acc": 0.7738
+        },
+        "1.5": {
+          "FPR": 0.0,
+          "FNR": 0.7024,
+          "balanced_acc": 0.6488
+        }
+      }
+    },
+    {
+      "category": "tile",
+      "K": 4,
+      "seed": 1,
+      "support": [
+        "107.png",
+        "116.png",
+        "172.png",
+        "218.png"
+      ],
+      "loo_max_score": 27.879,
+      "image_AUROC": 1.0,
+      "pixel_AUROC": 0.9583,
+      "normal_score_max": 30.009,
+      "margins": {
+        "1.0": {
+          "FPR": 0.1515,
+          "FNR": 0.0,
+          "balanced_acc": 0.9242
+        },
+        "1.05": {
+          "FPR": 0.0606,
+          "FNR": 0.0,
+          "balanced_acc": 0.9697
+        },
+        "1.1": {
+          "FPR": 0.0,
+          "FNR": 0.0119,
+          "balanced_acc": 0.994
+        },
+        "1.2": {
+          "FPR": 0.0,
+          "FNR": 0.0357,
+          "balanced_acc": 0.9821
+        },
+        "1.3": {
+          "FPR": 0.0,
+          "FNR": 0.0833,
+          "balanced_acc": 0.9583
+        },
+        "1.5": {
+          "FPR": 0.0,
+          "FNR": 0.4524,
+          "balanced_acc": 0.7738
+        }
+      }
+    },
+    {
+      "category": "tile",
+      "K": 4,
+      "seed": 2,
+      "support": [
+        "025.png",
+        "059.png",
+        "068.png",
+        "190.png"
+      ],
+      "loo_max_score": 28.679,
+      "image_AUROC": 1.0,
+      "pixel_AUROC": 0.9586,
+      "normal_score_max": 30.044,
+      "margins": {
+        "1.0": {
+          "FPR": 0.0303,
+          "FNR": 0.0,
+          "balanced_acc": 0.9848
+        },
+        "1.05": {
+          "FPR": 0.0,
+          "FNR": 0.0,
+          "balanced_acc": 1.0
+        },
+        "1.1": {
+          "FPR": 0.0,
+          "FNR": 0.0119,
+          "balanced_acc": 0.994
+        },
+        "1.2": {
+          "FPR": 0.0,
+          "FNR": 0.0595,
+          "balanced_acc": 0.9702
+        },
+        "1.3": {
+          "FPR": 0.0,
+          "FNR": 0.0952,
+          "balanced_acc": 0.9524
+        },
+        "1.5": {
+          "FPR": 0.0,
+          "FNR": 0.5,
+          "balanced_acc": 0.75
+        }
+      }
+    },
+    {
+      "category": "tile",
+      "K": 8,
+      "seed": 0,
+      "support": [
+        "003.png",
+        "009.png",
+        "017.png",
+        "060.png",
+        "069.png",
+        "115.png",
+        "142.png",
+        "189.png"
+      ],
+      "loo_max_score": 30.398,
+      "image_AUROC": 1.0,
+      "pixel_AUROC": 0.9587,
+      "normal_score_max": 28.879,
+      "margins": {
+        "1.0": {
+          "FPR": 0.0,
+          "FNR": 0.0,
+          "balanced_acc": 1.0
+        },
+        "1.05": {
+          "FPR": 0.0,
+          "FNR": 0.0357,
+          "balanced_acc": 0.9821
+        },
+        "1.1": {
+          "FPR": 0.0,
+          "FNR": 0.0476,
+          "balanced_acc": 0.9762
+        },
+        "1.2": {
+          "FPR": 0.0,
+          "FNR": 0.0952,
+          "balanced_acc": 0.9524
+        },
+        "1.3": {
+          "FPR": 0.0,
+          "FNR": 0.3452,
+          "balanced_acc": 0.8274
+        },
+        "1.5": {
+          "FPR": 0.0,
+          "FNR": 0.6667,
+          "balanced_acc": 0.6667
+        }
+      }
+    },
+    {
+      "category": "tile",
+      "K": 8,
+      "seed": 1,
+      "support": [
+        "007.png",
+        "032.png",
+        "105.png",
+        "114.png",
+        "169.png",
+        "188.png",
+        "214.png",
+        "218.png"
+      ],
+      "loo_max_score": 28.248,
+      "image_AUROC": 1.0,
+      "pixel_AUROC": 0.9588,
+      "normal_score_max": 30.009,
+      "margins": {
+        "1.0": {
+          "FPR": 0.0303,
+          "FNR": 0.0,
+          "balanced_acc": 0.9848
+        },
+        "1.05": {
+          "FPR": 0.0303,
+          "FNR": 0.0,
+          "balanced_acc": 0.9848
+        },
+        "1.1": {
+          "FPR": 0.0,
+          "FNR": 0.0119,
+          "balanced_acc": 0.994
+        },
+        "1.2": {
+          "FPR": 0.0,
+          "FNR": 0.0476,
+          "balanced_acc": 0.9762
+        },
+        "1.3": {
+          "FPR": 0.0,
+          "FNR": 0.1548,
+          "balanced_acc": 0.9226
+        },
+        "1.5": {
+          "FPR": 0.0,
+          "FNR": 0.4881,
+          "balanced_acc": 0.756
+        }
+      }
+    },
+    {
+      "category": "tile",
+      "K": 8,
+      "seed": 2,
+      "support": [
+        "021.png",
+        "024.png",
+        "058.png",
+        "067.png",
+        "093.png",
+        "103.png",
+        "185.png",
+        "186.png"
+      ],
+      "loo_max_score": 28.549,
+      "image_AUROC": 1.0,
+      "pixel_AUROC": 0.9569,
+      "normal_score_max": 28.741,
+      "margins": {
+        "1.0": {
+          "FPR": 0.0303,
+          "FNR": 0.0,
+          "balanced_acc": 0.9848
+        },
+        "1.05": {
+          "FPR": 0.0,
+          "FNR": 0.0,
+          "balanced_acc": 1.0
+        },
+        "1.1": {
+          "FPR": 0.0,
+          "FNR": 0.0357,
+          "balanced_acc": 0.9821
+        },
+        "1.2": {
+          "FPR": 0.0,
+          "FNR": 0.0714,
+          "balanced_acc": 0.9643
+        },
+        "1.3": {
+          "FPR": 0.0,
+          "FNR": 0.1429,
+          "balanced_acc": 0.9286
+        },
+        "1.5": {
+          "FPR": 0.0,
+          "FNR": 0.5238,
+          "balanced_acc": 0.7381
+        }
+      }
+    },
+    {
+      "category": "wood",
+      "K": 2,
+      "seed": 0,
+      "support": [
+        "157.png",
+        "209.png"
+      ],
+      "loo_max_score": 26.919,
+      "image_AUROC": 0.9877,
+      "pixel_AUROC": 0.9369,
+      "normal_score_max": 40.346,
+      "margins": {
+        "1.0": {
+          "FPR": 0.6842,
+          "FNR": 0.0,
+          "balanced_acc": 0.6579
+        },
+        "1.05": {
+          "FPR": 0.5263,
+          "FNR": 0.0,
+          "balanced_acc": 0.7368
+        },
+        "1.1": {
+          "FPR": 0.4211,
+          "FNR": 0.0,
+          "balanced_acc": 0.7895
+        },
+        "1.2": {
+          "FPR": 0.1579,
+          "FNR": 0.0167,
+          "balanced_acc": 0.9127
+        },
+        "1.3": {
+          "FPR": 0.0526,
+          "FNR": 0.05,
+          "balanced_acc": 0.9487
+        },
+        "1.5": {
+          "FPR": 0.0,
+          "FNR": 0.15,
+          "balanced_acc": 0.925
+        }
+      }
+    },
+    {
+      "category": "wood",
+      "K": 2,
+      "seed": 1,
+      "support": [
+        "116.png",
+        "126.png"
+      ],
+      "loo_max_score": 33.513,
+      "image_AUROC": 0.9868,
+      "pixel_AUROC": 0.9351,
+      "normal_score_max": 41.662,
+      "margins": {
+        "1.0": {
+          "FPR": 0.1053,
+          "FNR": 0.0333,
+          "balanced_acc": 0.9307
+        },
+        "1.05": {
+          "FPR": 0.0526,
+          "FNR": 0.0667,
+          "balanced_acc": 0.9404
+        },
+        "1.1": {
+          "FPR": 0.0526,
+          "FNR": 0.0833,
+          "balanced_acc": 0.932
+        },
+        "1.2": {
+          "FPR": 0.0526,
+          "FNR": 0.1333,
+          "balanced_acc": 0.907
+        },
+        "1.3": {
+          "FPR": 0.0,
+          "FNR": 0.2333,
+          "balanced_acc": 0.8833
+        },
+        "1.5": {
+          "FPR": 0.0,
+          "FNR": 0.55,
+          "balanced_acc": 0.725
+        }
+      }
+    },
+    {
+      "category": "wood",
+      "K": 2,
+      "seed": 2,
+      "support": [
+        "064.png",
+        "206.png"
+      ],
+      "loo_max_score": 27.854,
+      "image_AUROC": 0.9842,
+      "pixel_AUROC": 0.9337,
+      "normal_score_max": 42.784,
+      "margins": {
+        "1.0": {
+          "FPR": 0.7368,
+          "FNR": 0.0,
+          "balanced_acc": 0.6316
+        },
+        "1.05": {
+          "FPR": 0.4211,
+          "FNR": 0.0,
+          "balanced_acc": 0.7895
+        },
+        "1.1": {
+          "FPR": 0.2632,
+          "FNR": 0.0167,
+          "balanced_acc": 0.8601
+        },
+        "1.2": {
+          "FPR": 0.0526,
+          "FNR": 0.05,
+          "balanced_acc": 0.9487
+        },
+        "1.3": {
+          "FPR": 0.0526,
+          "FNR": 0.0833,
+          "balanced_acc": 0.932
+        },
+        "1.5": {
+          "FPR": 0.0526,
+          "FNR": 0.15,
+          "balanced_acc": 0.8987
+        }
+      }
+    },
+    {
+      "category": "wood",
+      "K": 4,
+      "seed": 0,
+      "support": [
+        "066.png",
+        "125.png",
+        "156.png",
+        "207.png"
+      ],
+      "loo_max_score": 26.449,
+      "image_AUROC": 0.9877,
+      "pixel_AUROC": 0.9403,
+      "normal_score_max": 39.742,
+      "margins": {
+        "1.0": {
+          "FPR": 0.7895,
+          "FNR": 0.0,
+          "balanced_acc": 0.6053
+        },
+        "1.05": {
+          "FPR": 0.6316,
+          "FNR": 0.0,
+          "balanced_acc": 0.6842
+        },
+        "1.1": {
+          "FPR": 0.4211,
+          "FNR": 0.0,
+          "balanced_acc": 0.7895
+        },
+        "1.2": {
+          "FPR": 0.1579,
+          "FNR": 0.0333,
+          "balanced_acc": 0.9044
+        },
+        "1.3": {
+          "FPR": 0.0526,
+          "FNR": 0.05,
+          "balanced_acc": 0.9487
+        },
+        "1.5": {
+          "FPR": 0.0526,
+          "FNR": 0.1167,
+          "balanced_acc": 0.9154
+        }
+      }
+    },
+    {
+      "category": "wood",
+      "K": 4,
+      "seed": 1,
+      "support": [
+        "115.png",
+        "125.png",
+        "185.png",
+        "234.png"
+      ],
+      "loo_max_score": 27.983,
+      "image_AUROC": 0.9868,
+      "pixel_AUROC": 0.9379,
+      "normal_score_max": 40.636,
+      "margins": {
+        "1.0": {
+          "FPR": 0.4211,
+          "FNR": 0.0,
+          "balanced_acc": 0.7895
+        },
+        "1.05": {
+          "FPR": 0.2632,
+          "FNR": 0.0,
+          "balanced_acc": 0.8684
+        },
+        "1.1": {
+          "FPR": 0.2632,
+          "FNR": 0.0167,
+          "balanced_acc": 0.8601
+        },
+        "1.2": {
+          "FPR": 0.1053,
+          "FNR": 0.05,
+          "balanced_acc": 0.9224
+        },
+        "1.3": {
+          "FPR": 0.0526,
+          "FNR": 0.0833,
+          "balanced_acc": 0.932
+        },
+        "1.5": {
+          "FPR": 0.0,
+          "FNR": 0.2,
+          "balanced_acc": 0.9
+        }
+      }
+    },
+    {
+      "category": "wood",
+      "K": 4,
+      "seed": 2,
+      "support": [
+        "026.png",
+        "064.png",
+        "073.png",
+        "204.png"
+      ],
+      "loo_max_score": 28.702,
+      "image_AUROC": 0.9921,
+      "pixel_AUROC": 0.9426,
+      "normal_score_max": 39.138,
+      "margins": {
+        "1.0": {
+          "FPR": 0.2632,
+          "FNR": 0.0,
+          "balanced_acc": 0.8684
+        },
+        "1.05": {
+          "FPR": 0.1579,
+          "FNR": 0.0,
+          "balanced_acc": 0.9211
+        },
+        "1.1": {
+          "FPR": 0.1053,
+          "FNR": 0.0333,
+          "balanced_acc": 0.9307
+        },
+        "1.2": {
+          "FPR": 0.0526,
+          "FNR": 0.05,
+          "balanced_acc": 0.9487
+        },
+        "1.3": {
+          "FPR": 0.0526,
+          "FNR": 0.0833,
+          "balanced_acc": 0.932
+        },
+        "1.5": {
+          "FPR": 0.0,
+          "FNR": 0.2333,
+          "balanced_acc": 0.8833
+        }
+      }
+    },
+    {
+      "category": "wood",
+      "K": 8,
+      "seed": 0,
+      "support": [
+        "004.png",
+        "010.png",
+        "018.png",
+        "065.png",
+        "075.png",
+        "123.png",
+        "153.png",
+        "204.png"
+      ],
+      "loo_max_score": 26.288,
+      "image_AUROC": 0.986,
+      "pixel_AUROC": 0.9432,
+      "normal_score_max": 38.406,
+      "margins": {
+        "1.0": {
+          "FPR": 0.5263,
+          "FNR": 0.0,
+          "balanced_acc": 0.7368
+        },
+        "1.05": {
+          "FPR": 0.3684,
+          "FNR": 0.0,
+          "balanced_acc": 0.8158
+        },
+        "1.1": {
+          "FPR": 0.1579,
+          "FNR": 0.0,
+          "balanced_acc": 0.9211
+        },
+        "1.2": {
+          "FPR": 0.1053,
+          "FNR": 0.05,
+          "balanced_acc": 0.9224
+        },
+        "1.3": {
+          "FPR": 0.0526,
+          "FNR": 0.0833,
+          "balanced_acc": 0.932
+        },
+        "1.5": {
+          "FPR": 0.0,
+          "FNR": 0.1667,
+          "balanced_acc": 0.9167
+        }
+      }
+    },
+    {
+      "category": "wood",
+      "K": 8,
+      "seed": 1,
+      "support": [
+        "008.png",
+        "035.png",
+        "113.png",
+        "123.png",
+        "182.png",
+        "202.png",
+        "230.png",
+        "234.png"
+      ],
+      "loo_max_score": 28.384,
+      "image_AUROC": 0.9851,
+      "pixel_AUROC": 0.9414,
+      "normal_score_max": 39.925,
+      "margins": {
+        "1.0": {
+          "FPR": 0.3158,
+          "FNR": 0.0,
+          "balanced_acc": 0.8421
+        },
+        "1.05": {
+          "FPR": 0.2105,
+          "FNR": 0.0167,
+          "balanced_acc": 0.8864
+        },
+        "1.1": {
+          "FPR": 0.1053,
+          "FNR": 0.0333,
+          "balanced_acc": 0.9307
+        },
+        "1.2": {
+          "FPR": 0.0526,
+          "FNR": 0.05,
+          "balanced_acc": 0.9487
+        },
+        "1.3": {
+          "FPR": 0.0526,
+          "FNR": 0.1,
+          "balanced_acc": 0.9237
+        },
+        "1.5": {
+          "FPR": 0.0,
+          "FNR": 0.2667,
+          "balanced_acc": 0.8667
+        }
+      }
+    },
+    {
+      "category": "wood",
+      "K": 8,
+      "seed": 2,
+      "support": [
+        "022.png",
+        "026.png",
+        "063.png",
+        "072.png",
+        "100.png",
+        "111.png",
+        "199.png",
+        "201.png"
+      ],
+      "loo_max_score": 28.236,
+      "image_AUROC": 0.9912,
+      "pixel_AUROC": 0.9443,
+      "normal_score_max": 39.138,
+      "margins": {
+        "1.0": {
+          "FPR": 0.2632,
+          "FNR": 0.0,
+          "balanced_acc": 0.8684
+        },
+        "1.05": {
+          "FPR": 0.1579,
+          "FNR": 0.0167,
+          "balanced_acc": 0.9127
+        },
+        "1.1": {
+          "FPR": 0.1579,
+          "FNR": 0.0167,
+          "balanced_acc": 0.9127
+        },
+        "1.2": {
+          "FPR": 0.0526,
+          "FNR": 0.0333,
+          "balanced_acc": 0.957
+        },
+        "1.3": {
+          "FPR": 0.0526,
+          "FNR": 0.1,
+          "balanced_acc": 0.9237
+        },
+        "1.5": {
+          "FPR": 0.0,
+          "FNR": 0.25,
+          "balanced_acc": 0.875
+        }
+      }
+    }
+  ]
+}
