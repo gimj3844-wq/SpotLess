@@ -2,11 +2,14 @@ from __future__ import annotations
 
 import json
 import os
-import tempfile
+import sys
+from io import BytesIO
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import streamlit as st
+from PIL import Image
 
 
 APP_DIR = Path(__file__).resolve().parent
@@ -180,97 +183,217 @@ def find_fastflow_image_roots() -> list[Path]:
     return [*local_runs, asset_root]
 
 
-def find_upload_checkpoint(model_name: str, category: str) -> Path | None:
-    """Find the newest local checkpoint available for uploaded-image inference."""
-    checkpoint_patterns = {
-        "PatchCore": [
-            f"results/Patchcore/MVTecAD/{category}/*/weights/lightning/model.ckpt",
-            f"results/patchcore*/Patchcore/MVTecAD/{category}/*/weights/lightning/model.ckpt",
-        ],
-        "PaDiM": [f"results/padim_cpu_trial_*/Padim/MVTecAD/{category}/*/weights/lightning/model.ckpt"],
-        "EfficientAD": [
-            f"results/EfficientAd/MVTecAD/{category}/*/weights/lightning/model.ckpt",
-            f"results/efficientad*/EfficientAd/MVTecAD/{category}/*/weights/lightning/model.ckpt",
-        ],
-        "FastFlow": [f"results/fastflow_cpu_trial_*/Fastflow/MVTecAD/{category}/*/weights/lightning/model.ckpt"],
-        "Reverse Distillation": [
-            f"results/ReverseDistillation/MVTecAD/{category}/*/weights/lightning/model.ckpt",
-            f"results/reverse_distillation*/ReverseDistillation/MVTecAD/{category}/*/weights/lightning/model.ckpt",
-        ],
-        "WinCLIP": [f"results/WinClip/MVTecAD/{category}/*/weights/lightning/model.ckpt"],
-    }
-    patterns = checkpoint_patterns.get(model_name, [])
-    checkpoints = [path for pattern in patterns for path in PROJECT_ROOT.glob(pattern)]
-    return max(checkpoints, key=lambda path: path.stat().st_mtime) if checkpoints else None
+def get_patchcore_runtime():
+    """Keep one isolated inference runtime per Streamlit session (never persist registered images)."""
+    runtime = st.session_state.get("patchcore_onnx_runtime")
+    if runtime is None:
+        source_root = str(PROJECT_ROOT / "src")
+        if source_root not in sys.path:
+            sys.path.insert(0, source_root)
+        from deploy.patchcore_onnx import PatchCoreONNX
+
+        runtime = PatchCoreONNX(deploy_dir=PROJECT_ROOT / "deploy" / "patchcore_mnv3", threads=1)
+        st.session_state["patchcore_onnx_runtime"] = runtime
+    return runtime
 
 
-def predict_uploaded_image(image_path: Path, checkpoint: Path, category: str, model_name: str) -> dict:
-    """Run one CPU-only prediction using an available local model checkpoint."""
-    import numpy as np
-    import torch
-    from anomalib.engine import Engine
-    from matplotlib import colormaps
+def colorize_heatmap(values: np.ndarray) -> Image.Image:
+    """Convert the model's 0–1 anomaly map to a lightweight jet-style RGB heatmap."""
+    values = np.clip(np.asarray(values, dtype=np.float32), 0.0, 1.0)
+    red = np.clip(1.5 - np.abs(4.0 * values - 3.0), 0.0, 1.0)
+    green = np.clip(1.5 - np.abs(4.0 * values - 2.0), 0.0, 1.0)
+    blue = np.clip(1.5 - np.abs(4.0 * values - 1.0), 0.0, 1.0)
+    rgb = (np.stack((red, green, blue), axis=-1) * 255).astype(np.uint8)
+    return Image.fromarray(rgb, mode="RGB")
 
-    torch.set_num_threads(2)
-    if model_name == "PatchCore":
-        from anomalib.models import Patchcore
 
-        model = Patchcore(
-            backbone="wide_resnet50_2",
-            layers=("layer2", "layer3"),
-            pre_trained=True,
-            coreset_sampling_ratio=0.1,
-            num_neighbors=9,
-        )
-    elif model_name == "PaDiM":
-        from anomalib.models import Padim
-
-        model = Padim(backbone="resnet18", layers=["layer1", "layer2", "layer3"], pre_trained=True)
-    elif model_name == "EfficientAD":
-        from anomalib.models import EfficientAd
-
-        model = EfficientAd(imagenet_dir=PROJECT_ROOT / "data" / "imagenette", model_size="small")
-    elif model_name == "FastFlow":
-        from anomalib.models import Fastflow
-
-        model = Fastflow(backbone="resnet18", pre_trained=True, flow_steps=8)
-    elif model_name == "Reverse Distillation":
-        from anomalib.models import ReverseDistillation
-
-        model = ReverseDistillation(
-            backbone="wide_resnet50_2",
-            layers=("layer1", "layer2", "layer3"),
-            pre_trained=True,
-        )
-    elif model_name == "WinCLIP":
-        from anomalib.models import WinClip
-
-        model = WinClip(class_name=category, k_shot=0)
+def render_prediction(image: Image.Image, result: dict, runtime, product: str) -> None:
+    """Show one actual ONNX prediction with its decision, heatmap, and measured runtime."""
+    is_defect = result["is_defect"]
+    if is_defect:
+        st.error("결함이 의심됩니다")
     else:
-        raise ValueError(f"{model_name} 모델의 업로드 추론은 아직 연결되지 않았습니다.")
-    engine = Engine(
-        default_root_dir=Path(tempfile.gettempdir()) / "spotless_upload_inference" / model_name,
-        accelerator="cpu",
-        devices=1,
-        enable_progress_bar=False,
-    )
-    predictions = engine.predict(
-        model=model,
-        data_path=image_path,
-        ckpt_path=checkpoint,
-        return_predictions=True,
-    )
-    if not predictions:
-        raise RuntimeError("모델에서 추론 결과를 반환하지 않았습니다.")
+        st.success("정상으로 판정했습니다")
 
-    prediction = predictions[0]
-    anomaly_map = prediction.anomaly_map.detach().cpu().numpy().squeeze()
-    minimum, maximum = float(anomaly_map.min()), float(anomaly_map.max())
-    normalized = (anomaly_map - minimum) / max(maximum - minimum, 1e-8)
-    heatmap = (colormaps["viridis"](np.clip(normalized, 0, 1))[:, :, :3] * 255).astype(np.uint8)
-    pred_mask = prediction.pred_mask.detach().cpu().numpy().squeeze().astype(np.uint8) * 255
-    score = float(prediction.pred_score.detach().cpu().reshape(-1)[0])
-    return {"score": score, "heatmap": heatmap, "pred_mask": pred_mask}
+    cols = st.columns(4)
+    cols[0].metric("이상 점수", f"{result['score']:.2f}")
+    cols[1].metric("판정 기준", f"{result['threshold']:.2f}")
+    cols[2].metric("추론 시간", f"{result['ms']:.1f} ms")
+    bank_mb = runtime.bank(product).nbytes / 2**20
+    format_info = runtime.formats[result["format"]]
+    cols[3].metric("모델 + 메모리 뱅크", f"{format_info['size_MB'] + bank_mb:.1f} MB")
+
+    heatmap = colorize_heatmap(result["heatmap"])
+    original = image.convert("RGB").resize(heatmap.size, Image.Resampling.BILINEAR)
+    overlay = Image.blend(original, heatmap, alpha=0.42)
+    image_cols = st.columns(2)
+    with image_cols[0]:
+        st.markdown("##### 원본 이미지")
+        st.image(image, use_container_width=True)
+    with image_cols[1]:
+        st.markdown("##### 결함 위치 히트맵")
+        st.image(overlay, use_container_width=True)
+        st.caption("색이 밝을수록 모델이 이상하다고 본 영역입니다. 이 화면은 정답 마스크가 아닌 추론 결과입니다.")
+    st.caption(f"제품: {product} · 실행 형식: {format_info['label']} · 임계값을 넘으면 결함 의심으로 표시합니다.")
+
+
+def render_inspection() -> None:
+    st.subheader("검사")
+    st.caption("이미지를 선택하면 경량 PatchCore가 정상·결함 여부와 의심 위치를 확인합니다.")
+
+    try:
+        runtime = get_patchcore_runtime()
+    except Exception as error:
+        st.error(f"경량 PatchCore를 불러오지 못했습니다: {error}")
+        return
+
+    with st.sidebar:
+        st.markdown("### 검사 설정")
+        products = runtime.products
+        product = st.selectbox("제품", products, index=0 if "wood" not in products else products.index("wood"))
+        formats = {key: value for key, value in runtime.formats.items() if value["available"]}
+        format_key = st.radio(
+            "실행 형식",
+            list(formats),
+            format_func=lambda key: formats[key]["label"],
+            horizontal=True,
+        )
+        source = st.radio("검사 이미지", ["MVTec 예시", "직접 업로드"])
+
+        selected_image = None
+        selected_label = None
+        if source == "MVTec 예시":
+            sample_root = DATA_ROOT / "wood" / "test"
+            samples = sorted(sample_root.glob("*/*.png")) if sample_root.is_dir() else []
+            if samples:
+                preferred = next((i for i, path in enumerate(samples) if path.parent.name == "scratch"), 0)
+                sample_path = st.selectbox(
+                    "샘플 이미지",
+                    samples,
+                    index=preferred,
+                    format_func=lambda path: f"{path.parent.name} · {path.name}",
+                )
+                selected_image = Image.open(sample_path).convert("RGB")
+                selected_label = f"{sample_path.parent.name} · {sample_path.name}"
+            else:
+                st.warning("wood 예시를 찾지 못했습니다. SPOTLESS_DATA_ROOT 경로를 확인하거나 직접 업로드해 주세요.")
+        else:
+            uploaded = st.file_uploader("검사할 표면 이미지", type=["png", "jpg", "jpeg"], key="inspection_upload")
+            if uploaded is not None:
+                selected_image = Image.open(BytesIO(uploaded.getvalue())).convert("RGB")
+                selected_label = uploaded.name
+
+    if selected_image is None:
+        st.info("wood 이미지로 시작하거나, 새 제품 등록 화면에서 해당 제품의 정상 사진을 먼저 등록해 주세요.")
+        return
+
+    st.markdown(f"#### {product} · {selected_label}")
+    if st.button("검사 실행", type="primary", key="run_patchcore_inspection"):
+        try:
+            with st.spinner("이미지를 검사하고 있습니다."):
+                result = runtime.predict(selected_image, product=product, fmt=format_key)
+            st.session_state["last_patchcore_result"] = {
+                "image": selected_image.copy(), "result": result, "product": product, "label": selected_label,
+                "format": format_key,
+            }
+        except Exception as error:
+            st.error(f"추론을 완료하지 못했습니다: {error}")
+
+    saved = st.session_state.get("last_patchcore_result")
+    if (
+        saved
+        and saved["product"] == product
+        and saved["label"] == selected_label
+        and saved["format"] == format_key
+        and saved["image"].tobytes() == selected_image.tobytes()
+    ):
+        render_prediction(saved["image"], saved["result"], runtime, product)
+    else:
+        st.image(selected_image, caption=selected_label, use_container_width=True)
+
+
+def render_product_registration() -> None:
+    st.subheader("새 제품 등록")
+    st.caption("새 표면의 정상 사진 2장 이상으로 메모리 뱅크를 만들고, 재학습 없이 이어서 검사합니다.")
+
+    try:
+        runtime = get_patchcore_runtime()
+    except Exception as error:
+        st.error(f"경량 PatchCore를 불러오지 못했습니다: {error}")
+        return
+
+    product_name = st.text_input("제품 이름", placeholder="예: drone_panel")
+    normal_uploads = st.file_uploader(
+        "정상 사진 업로드 (2장 이상)",
+        type=["png", "jpg", "jpeg"],
+        accept_multiple_files=True,
+        key="register_normal_images",
+        help="결함이 없는 동일 제품 표면을 서로 다른 각도·위치에서 촬영한 사진을 선택해 주세요.",
+    )
+    normal_uploads = normal_uploads or []
+    st.caption("등록 데이터는 현재 앱 세션에만 유지되며 파일로 저장하거나 재학습하지 않습니다.")
+
+    clean_name = product_name.strip()
+    can_register = bool(clean_name and clean_name.lower() != "wood" and len(normal_uploads) >= 2)
+    if clean_name.lower() == "wood":
+        st.warning("wood는 기본 제품 이름으로 예약되어 있습니다. 다른 이름을 입력해 주세요.")
+    elif normal_uploads and len(normal_uploads) < 2:
+        st.warning("판정 기준을 계산하려면 정상 사진이 2장 이상 필요합니다.")
+
+    if st.button("제품 등록 및 메모리 뱅크 생성", type="primary", disabled=not can_register):
+        try:
+            normal_images = [Image.open(BytesIO(upload.getvalue())).convert("RGB") for upload in normal_uploads]
+            with st.spinner("정상 사진의 특징을 추출하고 제품을 등록하고 있습니다."):
+                info = runtime.register_product(clean_name, normal_images, persist=False)
+            st.session_state["registered_patchcore_product"] = clean_name
+            st.session_state["registered_patchcore_info"] = info
+            st.session_state.pop("registered_product_test_result", None)
+            st.session_state["registered_product_test_enabled"] = False
+            st.success(f"{clean_name} 제품을 등록했습니다. 재학습 없이 메모리 뱅크를 만들었습니다.")
+        except Exception as error:
+            st.error(f"제품 등록을 완료하지 못했습니다: {error}")
+
+    registered_name = st.session_state.get("registered_patchcore_product")
+    if registered_name not in runtime.products:
+        return
+
+    info = runtime.meta["products"][registered_name]
+    st.markdown("#### 등록 결과와 판정 기준")
+    initial_margin = float(info.get("margin", 1.2))
+    margin = st.slider(
+        "정상 사진 여유 계수",
+        min_value=1.0,
+        max_value=1.5,
+        value=min(max(initial_margin, 1.0), 1.5),
+        step=0.05,
+        key=f"margin_{registered_name}",
+        help="정상 사진만으로 만든 기준입니다. 정상 제품을 결함으로 판정하면 계수를 조금씩 올려 조정해 주세요.",
+    )
+    threshold = runtime.set_margin(registered_name, margin)
+    detail_cols = st.columns(3)
+    detail_cols[0].metric("메모리 뱅크", f"{info['memory_bank_rows']:,}개 패치")
+    detail_cols[1].metric("판정 기준", f"{threshold:.2f}")
+    detail_cols[2].metric("여유 계수", f"×{margin:.2f}")
+
+    st.markdown("#### 등록한 제품 검사")
+    test_upload = st.file_uploader(
+        "검사할 이미지",
+        type=["png", "jpg", "jpeg"],
+        key="registered_product_test_image",
+    )
+    if test_upload is not None:
+        test_image = Image.open(BytesIO(test_upload.getvalue())).convert("RGB")
+        if st.button("등록 제품 검사", type="primary", key="run_registered_product_test"):
+            st.session_state["registered_product_test_enabled"] = True
+        if st.session_state.get("registered_product_test_enabled"):
+            try:
+                with st.spinner("등록한 제품 기준으로 검사하고 있습니다."):
+                    result = runtime.predict(test_image, product=registered_name, fmt="fp32")
+                render_prediction(test_image, result, runtime, registered_name)
+            except Exception as error:
+                st.error(f"추론을 완료하지 못했습니다: {error}")
+    else:
+        st.session_state["registered_product_test_enabled"] = False
 
 def render_model_comparison() -> None:
     st.subheader("7종 비지도 모델 성능 비교")
@@ -308,52 +431,50 @@ def render_model_comparison() -> None:
     st.dataframe(pd.DataFrame(table_rows).set_index("모델").style.format("{:.4f}"), use_container_width=True)
 
     st.markdown("#### 검사 목적에 따른 모델 선택")
-    st.caption("기본 검사·새 제품 등록은 경량 PatchCore를 기준으로 설계하고, FastFlow는 고정 제품의 성능 비교 모델로 둡니다.")
+    st.caption("MVTec wood·tile 실험 결과를 바탕으로 용도별 선택 기준을 안내합니다.")
 
-    patchcore_quant_path = METRICS_DIR / "quantization_patchcore_mnv3_wood.json"
-    fastflow_quant_path = METRICS_DIR / "quantization_fastflow_wood.json"
+    tradeoff_path = METRICS_DIR / "tradeoff_summary_wood.csv"
+    verify_path = METRICS_DIR / "deploy_patchcore_mnv3_verify.json"
+    deploy_meta_path = PROJECT_ROOT / "deploy" / "patchcore_mnv3" / "meta.json"
     try:
-        patchcore_quant = json.loads(patchcore_quant_path.read_text(encoding="utf-8"))["results"]["onnx_fp32"]
-        fastflow_quant = json.loads(fastflow_quant_path.read_text(encoding="utf-8"))["results"]["onnx_fp32"]
-    except (OSError, json.JSONDecodeError, KeyError, TypeError):
-        patchcore_quant = fastflow_quant = None
+        tradeoff_df = pd.read_csv(tradeoff_path)
+        fastflow_rows = tradeoff_df.loc[tradeoff_df["name"] == "FastFlow"]
+        fastflow = fastflow_rows.iloc[0] if not fastflow_rows.empty else None
+        verify = json.loads(verify_path.read_text(encoding="utf-8"))
+        deploy_meta = json.loads(deploy_meta_path.read_text(encoding="utf-8"))
 
-    if patchcore_quant and fastflow_quant:
-        guide_cols = st.columns(2)
+        score_file = PROJECT_ROOT / "deploy" / "patchcore_mnv3" / "score.onnx"
+        bank_file = PROJECT_ROOT / "deploy" / "patchcore_mnv3" / "banks" / "wood.npy"
+        score_mb = score_file.stat().st_size / 2**20
+        bank_mb = bank_file.stat().st_size / 2**20
+        fp32 = deploy_meta["formats"]["fp32"]
+        tile_k2 = verify["tile_k2"]
+        registration_seconds = verify["register_2_images_seconds_1thread"]
+
+        guide_cols = st.columns(3)
         with guide_cols[0]:
-            st.markdown("**기본 모델 · 경량 PatchCore**")
-            st.caption("MobileNetV3 · ONNX Runtime FP32")
-            st.metric("wood Pixel AUROC", f"{patchcore_quant['pixel_AUROC']:.3f}")
-            st.caption(
-                f"{patchcore_quant['size_MB']:.1f} MB · CPU 1스레드 "
-                f"{patchcore_quant['cpu_1thread_ms']:.0f} ms/장"
-            )
+            st.markdown("**고정 제품 · 결함 위치 우선 · FastFlow**")
+            if fastflow is not None:
+                st.metric("wood Pixel AUROC", f"{float(fastflow['pixel_AUROC']):.3f}")
+                st.caption(f"오인식률 FPR {float(fastflow['FPR']):.2f} · 결함 놓침 FNR {float(fastflow['FNR']):.2f}")
+            st.caption("새 제품에 적용하려면 재학습이 필요합니다.")
         with guide_cols[1]:
-            st.markdown("**비교 대안 · FastFlow**")
-            st.caption("wood에서 결함 위치 점수가 가장 높았던 모델 · ONNX Runtime FP32")
-            st.metric("wood Pixel AUROC", f"{fastflow_quant['pixel_AUROC']:.3f}")
+            st.markdown("**저사양 CPU · 기본 검사 · 경량 PatchCore**")
+            st.metric("wood Pixel AUROC", f"{float(fp32['wood_pixel_AUROC']):.3f}")
             st.caption(
-                f"{fastflow_quant['size_MB']:.1f} MB · CPU 1스레드 "
-                f"{fastflow_quant['cpu_1thread_ms']:.0f} ms/장"
+                f"ONNX FP32 · CPU 1스레드 {float(fp32['cpu_1thread_ms']):.0f} ms/장 · "
+                f"추론 그래프 {score_mb:.1f} MB + wood 메모리 뱅크 {bank_mb:.1f} MB"
             )
-        st.caption("속도는 보고된 CPU 1스레드 실험 환경의 측정값이며, 실제 검사 장비에서는 달라질 수 있습니다.")
-
-        missing_artifacts = [
-            ("경량 PatchCore ONNX FP32", patchcore_quant.get("file")),
-            ("FastFlow ONNX FP32", fastflow_quant.get("file")),
-        ]
-        missing_artifacts = [
-            label for label, relative_path in missing_artifacts
-            if relative_path and not (PROJECT_ROOT / relative_path).exists()
-        ]
-        if missing_artifacts:
-            st.info(
-                "위 수치는 저장된 실험 기록입니다. 현재 저장소에는 "
-                + ", ".join(missing_artifacts)
-                + " 실행 파일이 없어 직접 업로드 추론에는 아직 연결되지 않았습니다."
+        with guide_cols[2]:
+            st.markdown("**새 제품 · 정상 사진으로 등록 · 경량 PatchCore**")
+            st.metric("tile Image AUROC · 정상 2장", f"{float(tile_k2['image_AUROC']):.3f}")
+            st.caption(
+                f"Pixel AUROC {float(tile_k2['pixel_AUROC']):.3f} · "
+                f"등록 약 {float(registration_seconds):.1f}초 · 재학습 없음"
             )
-    else:
-        st.info("ONNX 비교 결과 파일을 찾지 못했습니다.")
+        st.caption("AUROC는 MVTec 테스트 결과이며, CPU 시간은 MacBook Air 1스레드 측정값입니다. 실제 제품·장비에서는 달라질 수 있습니다.")
+    except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError, IndexError) as error:
+        st.info(f"모델 선택 안내를 불러오지 못했습니다: {error}")
 
     st.markdown("#### 결함 이미지 결과 비교")
     st.caption("PatchCore, EfficientAD, PaDiM, FastFlow와 WinCLIP의 결함 시각화 결과를 비교합니다.")
@@ -809,87 +930,21 @@ st.markdown(
 
 st.markdown("**SPOTLESS  /  VISUAL INSPECTION**")
 st.title("표면 결함 검사")
-st.caption("MVTec 샘플과 표면 결함 탐지 모델의 평가 결과를 확인할 수 있습니다.")
+st.caption("경량 PatchCore로 표면을 검사하고, 새 제품은 정상 사진으로 등록할 수 있습니다.")
 
 with st.sidebar:
     st.markdown("### 화면 선택")
-    page = st.radio("", ["샘플 확인", "모델 결과 비교", "연구자용 상세 분석"], label_visibility="collapsed")
+    page = st.radio(
+        "",
+        ["검사", "새 제품 등록", "모델 결과 비교", "연구자용 상세 분석"],
+        label_visibility="collapsed",
+    )
 
-if page == "모델 결과 비교":
+if page == "검사":
+    render_inspection()
+elif page == "새 제품 등록":
+    render_product_registration()
+elif page == "모델 결과 비교":
     render_model_comparison()
-elif page == "연구자용 상세 분석":
-    render_model_guide()
 else:
-    with st.sidebar:
-        st.markdown("### 검사 설정")
-        model = st.selectbox("모델", MODEL_ORDER)
-        source = st.radio("이미지 선택", ["MVTec 예시", "직접 업로드"])
-
-        if source == "MVTec 예시":
-            category = st.selectbox("카테고리", list(DEFECTS))
-            defect = st.selectbox("결함 종류", DEFECTS[category])
-            image_folder = DATA_ROOT / category / "test" / defect
-            images = sorted(image_folder.glob("*.png")) if image_folder.exists() else []
-            image_path = (
-                st.selectbox("샘플 이미지", images, format_func=lambda path: path.name)
-                if images
-                else None
-            )
-        else:
-            upload_category = st.selectbox("검사 대상", ["wood"])
-            uploaded_image = st.file_uploader("검사 이미지", type=["png", "jpg", "jpeg"])
-
-    if source == "MVTec 예시":
-        st.markdown(f"#### {category} · {defect} · {model}")
-        if image_path is None:
-            st.error("이 결함 폴더에서 이미지를 찾지 못했습니다. 데이터셋 경로를 확인해 주시기 바랍니다.")
-        else:
-            mask_path = DATA_ROOT / category / "ground_truth" / defect / f"{image_path.stem}_mask.png"
-            left, right = st.columns(2)
-            with left:
-                st.markdown("##### 원본 이미지")
-                st.image(str(image_path), use_container_width=True)
-            with right:
-                st.markdown("##### 정답 마스크")
-                if mask_path.exists():
-                    st.image(str(mask_path), use_container_width=True)
-                    st.caption("흰색 영역은 실제 결함 위치입니다.")
-                else:
-                    st.info("이 이미지의 정답 마스크를 찾지 못했습니다.")
-    else:
-        st.markdown(f"#### 직접 업로드 · {model}")
-        if uploaded_image:
-            left, right = st.columns(2)
-            with left:
-                st.markdown("##### 업로드한 이미지")
-                st.image(uploaded_image, caption=uploaded_image.name, use_container_width=True)
-            with right:
-                st.markdown("##### 추론 결과")
-                supported_upload_models = set(MODEL_ORDER)
-                checkpoint = find_upload_checkpoint(model, upload_category)
-                if model not in supported_upload_models:
-                    st.info("현재 선택한 모델의 체크포인트가 준비되어 있어야 업로드 추론을 실행할 수 있습니다.")
-                elif checkpoint is None:
-                    st.warning(f"이 PC에서 wood {model} 체크포인트를 찾지 못했습니다. 해당 모델의 학습 체크포인트가 있어야 업로드 추론을 실행할 수 있습니다.")
-                else:
-                    st.caption(f"wood 이미지 한 장을 {model}로 CPU 추론합니다. 학습은 진행하지 않습니다.")
-                    if st.button("추론 실행", type="primary"):
-                        with tempfile.TemporaryDirectory(prefix="spotless_upload_") as temp_dir:
-                            image_path = Path(temp_dir) / Path(uploaded_image.name).name
-                            image_path.write_bytes(uploaded_image.getvalue())
-                            try:
-                                with st.spinner(f"{model} 추론 중입니다. CPU에서는 잠시 걸릴 수 있습니다."):
-                                    result = predict_uploaded_image(image_path, checkpoint, upload_category, model)
-                                st.metric("이상 점수", f"{result['score']:.4f}")
-                                heat_col, mask_col = st.columns(2)
-                                with heat_col:
-                                    st.markdown("**이상 히트맵**")
-                                    st.image(result["heatmap"], use_container_width=True)
-                                with mask_col:
-                                    st.markdown("**예측 마스크**")
-                                    st.image(result["pred_mask"], use_container_width=True)
-                                st.caption("히트맵은 이미지 내부의 상대적인 이상 점수 분포이며, 정답 마스크가 없는 사용자 이미지의 참고 결과입니다.")
-                            except Exception as error:
-                                st.error(f"추론을 완료하지 못했습니다: {error}")
-        else:
-            st.info("wood 이미지를 업로드하고 모델을 선택하면 체크포인트가 있는 경우 실제 추론을 실행할 수 있습니다. 체크포인트가 없는 모델은 실행할 수 없습니다.")
+    render_model_guide()
