@@ -78,7 +78,7 @@ class PatchCoreONNX:
             self.sessions["int8"] = ort.InferenceSession(str(self.dir / "score_int8.onnx"), opts,
                                                          providers=["CPUExecutionProvider"])
         self.embed_sess = ort.InferenceSession(str(self.dir / "embed.onnx"), opts, providers=["CPUExecutionProvider"])
-        self.meta = json.loads((self.dir / "meta.json").read_text())
+        self.meta = json.loads((self.dir / "meta.json").read_text(encoding="utf-8"))
         self.banks: dict[str, np.ndarray] = {}
 
     @property
@@ -172,7 +172,9 @@ class PatchCoreONNX:
 
     def _save_meta(self) -> None:
         saved = {**self.meta, "products": {k: v for k, v in self.meta["products"].items() if v.get("persisted", True)}}
-        (self.dir / "meta.json").write_text(json.dumps(saved, ensure_ascii=False, indent=2))
+        (self.dir / "meta.json").write_text(
+            json.dumps(saved, ensure_ascii=False, indent=2), encoding="utf-8"
+        )
 
 
 # ---------------------------------------------------------------------------
@@ -237,7 +239,9 @@ def export() -> None:
             "memory_bank_rows": int(wood_bank.shape[0]),
         }},
     }
-    (DEPLOY_DIR / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2))
+    (DEPLOY_DIR / "meta.json").write_text(
+        json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     for f in sorted(DEPLOY_DIR.rglob("*.*")):
         print(f"[saved] {f.relative_to(PROJECT_ROOT)} ({f.stat().st_size / 2**20:.2f} MB)")
 
@@ -275,7 +279,7 @@ def export_int8() -> None:
     tests = _test_set("wood")
     labels = torch.tensor([int(t[1]) for t in tests])
     masks = torch.from_numpy(np.stack([_load_mask(t[2]) for t in tests]))
-    meta = json.loads((DEPLOY_DIR / "meta.json").read_text())
+    meta = json.loads((DEPLOY_DIR / "meta.json").read_text(encoding="utf-8"))
     pc, pc1 = PatchCoreONNX(), PatchCoreONNX(threads=1)
     x0 = load_image(tests[0][0])
     norm = lambda t: (t - t.min()) / (t.max() - t.min() + 1e-12)  # noqa: E731
@@ -307,7 +311,9 @@ def export_int8() -> None:
         "pytorch_fp32_cpu_1thread_ms": 105.1, "pytorch_fp32_size_MB": 13.02, "server_gpu_mps_ms": 20.2,
         "source": "11주차 quantization_patchcore_mnv3_wood.json, benchmark(compression_patchcore_mobilenetv3_large_100_cs0.01_wood.json)",
     }
-    (DEPLOY_DIR / "meta.json").write_text(json.dumps(meta, ensure_ascii=False, indent=2))
+    (DEPLOY_DIR / "meta.json").write_text(
+        json.dumps(meta, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     print("[saved] deploy/patchcore_mnv3/meta.json (formats)")
 
 
@@ -392,7 +398,7 @@ def verify() -> None:
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
     path = PROJECT_ROOT / "outputs" / "metrics" / "deploy_patchcore_mnv3_verify.json"
-    path.write_text(json.dumps(out, ensure_ascii=False, indent=2))
+    path.write_text(json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8")
     print(json.dumps(out, ensure_ascii=False, indent=2))
     print(f"[saved] {path}")
 

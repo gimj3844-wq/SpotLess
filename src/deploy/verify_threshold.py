@@ -125,7 +125,9 @@ def main() -> None:
         "summary": summary, "runs": runs,
     }
     metrics = PROJECT_ROOT / "outputs" / "metrics"
-    (metrics / "deploy_threshold_margin.json").write_text(json.dumps(out, ensure_ascii=False, indent=2))
+    (metrics / "deploy_threshold_margin.json").write_text(
+        json.dumps(out, ensure_ascii=False, indent=2), encoding="utf-8"
+    )
     with open(metrics / "deploy_threshold_margin.csv", "w", newline="", encoding="utf-8-sig") as f:
         w = csv.DictWriter(f, fieldnames=list(summary[0]))
         w.writeheader()
