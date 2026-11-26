@@ -197,6 +197,12 @@ SpotLess/
 - metal_nut(물체형, PatchCore만 — 기존 RegAD는 metal_nut을 메타학습에 써서 제외): MobileNetV3가 WRN-50 이상. K=2 Image 0.915±0.015·Pixel 0.967·AUPRO 0.866, K=8 0.986·0.984·0.918. 물체형은 정상 2장으로는 판별이 불안정(WRN-50 Image ±0.039) → 4장 이상 권장
 - 그림 `python src/visualization/week13_figures.py` → `outputs/figures/regad_bank_k2.png`, `metal_nut_fewshot.png`. **13주차로 새 실험 종료**
 
+## 시연용 사진 세트 (11/26)
+
+- `python src/deploy/make_demo_set.py` → `outputs/demo_images/` (사용 순서는 그 폴더의 README.md). 배포 ONNX로 미리 판정해 정상 점수 ≤ 임계값×0.85, 결함 점수 ≥ 임계값×1.15이면서 히트맵 상위 2% 중 50% 이상이 정답 마스크 안인 MVTec 테스트 사진만 고름 (시연 선별이지 성능 평가가 아님)
+- wood(기본 제품), tile(정상 2장 등록, ×1.2), metal_nut(정상 8장 등록, **×1.0**)
+- metal_nut은 기본 ×1.2면 결함을 77~95% 놓침 (AUROC는 0.93~0.99로 높은데 너트 방향 차이로 정상 leave-one-out 점수가 높게 나와 임계값이 과대). ×1.0이면 정상 8장 기준 FPR 0.00·FNR 0.14~0.15. wood(×1.2 이상 필요)와 반대 방향이라 판정 기준은 제품별 조정이 필요하다는 근거
+
 ## 작업 시 참고 사항
 
 - 코드 작성 시 위 증강 방침·폴더 구조·카테고리 결정을 기본값으로 따를 것
