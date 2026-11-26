@@ -449,6 +449,151 @@
           ]
         }
       ]
+    },
+    "regad_meta_bank": {
+      "mean": {
+        "image_AUROC": 0.9629,
+        "image_F1Score": 0.9542,
+        "pixel_AUROC": 0.9287,
+        "pixel_F1Score": 0.4912,
+        "adapt_and_test_seconds": 3.8667,
+        "memory_bank_rows": 12544.0,
+        "memory_bank_MB": 21.44,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0015,
+        "image_F1Score": 0.0072,
+        "pixel_AUROC": 0.0015,
+        "pixel_F1Score": 0.0104,
+        "adapt_and_test_seconds": 0.0471,
+        "memory_bank_rows": 0.0,
+        "memory_bank_MB": 0.0,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.9649122357368469,
+          "image_F1Score": 0.9593496322631836,
+          "pixel_AUROC": 0.928956151008606,
+          "pixel_F1Score": 0.4943790137767792,
+          "adapt_and_test_seconds": 3.9,
+          "memory_bank_rows": 12544,
+          "memory_bank_MB": 21.44,
+          "seed": 0,
+          "support": [
+            "066.png",
+            "125.png",
+            "156.png",
+            "207.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9614035487174988,
+          "image_F1Score": 0.9593496322631836,
+          "pixel_AUROC": 0.9303517937660217,
+          "pixel_F1Score": 0.5020772218704224,
+          "adapt_and_test_seconds": 3.9,
+          "memory_bank_rows": 12544,
+          "memory_bank_MB": 21.44,
+          "seed": 1,
+          "support": [
+            "115.png",
+            "125.png",
+            "185.png",
+            "234.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9622806310653687,
+          "image_F1Score": 0.9440000057220459,
+          "pixel_AUROC": 0.9268138408660889,
+          "pixel_F1Score": 0.47710520029067993,
+          "adapt_and_test_seconds": 3.8,
+          "memory_bank_rows": 12544,
+          "memory_bank_MB": 21.44,
+          "seed": 2,
+          "support": [
+            "026.png",
+            "064.png",
+            "073.png",
+            "204.png"
+          ]
+        }
+      ],
+      "checkpoint": "results/RegAD/wood/k2/model.pt"
+    },
+    "regad_nometa_bank": {
+      "mean": {
+        "image_AUROC": 0.974,
+        "image_F1Score": 0.9582,
+        "pixel_AUROC": 0.905,
+        "pixel_F1Score": 0.4051,
+        "adapt_and_test_seconds": 3.9,
+        "memory_bank_rows": 12544.0,
+        "memory_bank_MB": 21.44,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0042,
+        "image_F1Score": 0.008,
+        "pixel_AUROC": 0.0013,
+        "pixel_F1Score": 0.005,
+        "adapt_and_test_seconds": 0.1414,
+        "memory_bank_rows": 0.0,
+        "memory_bank_MB": 0.0,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.9719297885894775,
+          "image_F1Score": 0.9586777091026306,
+          "pixel_AUROC": 0.9068868160247803,
+          "pixel_F1Score": 0.41135796904563904,
+          "adapt_and_test_seconds": 3.8,
+          "memory_bank_rows": 12544,
+          "memory_bank_MB": 21.44,
+          "seed": 0,
+          "support": [
+            "066.png",
+            "125.png",
+            "156.png",
+            "207.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9701755046844482,
+          "image_F1Score": 0.9482758641242981,
+          "pixel_AUROC": 0.9041639566421509,
+          "pixel_F1Score": 0.40493616461753845,
+          "adapt_and_test_seconds": 3.8,
+          "memory_bank_rows": 12544,
+          "memory_bank_MB": 21.44,
+          "seed": 1,
+          "support": [
+            "115.png",
+            "125.png",
+            "185.png",
+            "234.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9798246026039124,
+          "image_F1Score": 0.9677419066429138,
+          "pixel_AUROC": 0.9040051102638245,
+          "pixel_F1Score": 0.39909952878952026,
+          "adapt_and_test_seconds": 4.1,
+          "memory_bank_rows": 12544,
+          "memory_bank_MB": 21.44,
+          "seed": 2,
+          "support": [
+            "026.png",
+            "064.png",
+            "073.png",
+            "204.png"
+          ]
+        }
+      ]
     }
   },
   "reference": {

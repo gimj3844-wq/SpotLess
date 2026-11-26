@@ -449,6 +449,151 @@
           ]
         }
       ]
+    },
+    "regad_meta_bank": {
+      "mean": {
+        "image_AUROC": 0.9462,
+        "image_F1Score": 0.9272,
+        "pixel_AUROC": 0.9214,
+        "pixel_F1Score": 0.5413,
+        "adapt_and_test_seconds": 5.7333,
+        "memory_bank_rows": 12544.0,
+        "memory_bank_MB": 21.44,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0021,
+        "image_F1Score": 0.0074,
+        "pixel_AUROC": 0.0031,
+        "pixel_F1Score": 0.0055,
+        "adapt_and_test_seconds": 0.2625,
+        "memory_bank_rows": 0.0,
+        "memory_bank_MB": 0.0,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.9451659917831421,
+          "image_F1Score": 0.9249999523162842,
+          "pixel_AUROC": 0.9180850386619568,
+          "pixel_F1Score": 0.53493332862854,
+          "adapt_and_test_seconds": 5.6,
+          "memory_bank_rows": 12544,
+          "memory_bank_MB": 21.44,
+          "seed": 0,
+          "support": [
+            "062.png",
+            "117.png",
+            "145.png",
+            "193.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9491342306137085,
+          "image_F1Score": 0.9195402264595032,
+          "pixel_AUROC": 0.9206444025039673,
+          "pixel_F1Score": 0.5407015681266785,
+          "adapt_and_test_seconds": 5.5,
+          "memory_bank_rows": 12544,
+          "memory_bank_MB": 21.44,
+          "seed": 1,
+          "support": [
+            "107.png",
+            "116.png",
+            "172.png",
+            "218.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9444444179534912,
+          "image_F1Score": 0.9371429085731506,
+          "pixel_AUROC": 0.9255373477935791,
+          "pixel_F1Score": 0.5483242869377136,
+          "adapt_and_test_seconds": 6.1,
+          "memory_bank_rows": 12544,
+          "memory_bank_MB": 21.44,
+          "seed": 2,
+          "support": [
+            "025.png",
+            "059.png",
+            "068.png",
+            "190.png"
+          ]
+        }
+      ],
+      "checkpoint": "results/RegAD/tile/k2/model.pt"
+    },
+    "regad_nometa_bank": {
+      "mean": {
+        "image_AUROC": 0.7447,
+        "image_F1Score": 0.8479,
+        "pixel_AUROC": 0.7652,
+        "pixel_F1Score": 0.2591,
+        "adapt_and_test_seconds": 5.5667,
+        "memory_bank_rows": 12544.0,
+        "memory_bank_MB": 21.44,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0223,
+        "image_F1Score": 0.0046,
+        "pixel_AUROC": 0.0117,
+        "pixel_F1Score": 0.0106,
+        "adapt_and_test_seconds": 0.0471,
+        "memory_bank_rows": 0.0,
+        "memory_bank_MB": 0.0,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.7601009607315063,
+          "image_F1Score": 0.8541666269302368,
+          "pixel_AUROC": 0.7497375011444092,
+          "pixel_F1Score": 0.24492314457893372,
+          "adapt_and_test_seconds": 5.6,
+          "memory_bank_rows": 12544,
+          "memory_bank_MB": 21.44,
+          "seed": 0,
+          "support": [
+            "062.png",
+            "117.png",
+            "145.png",
+            "193.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.7132034301757812,
+          "image_F1Score": 0.8461538553237915,
+          "pixel_AUROC": 0.7676892280578613,
+          "pixel_F1Score": 0.2622150182723999,
+          "adapt_and_test_seconds": 5.5,
+          "memory_bank_rows": 12544,
+          "memory_bank_MB": 21.44,
+          "seed": 1,
+          "support": [
+            "107.png",
+            "116.png",
+            "172.png",
+            "218.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.7608225345611572,
+          "image_F1Score": 0.8432433009147644,
+          "pixel_AUROC": 0.7781348824501038,
+          "pixel_F1Score": 0.270227313041687,
+          "adapt_and_test_seconds": 5.6,
+          "memory_bank_rows": 12544,
+          "memory_bank_MB": 21.44,
+          "seed": 2,
+          "support": [
+            "025.png",
+            "059.png",
+            "068.png",
+            "190.png"
+          ]
+        }
+      ]
     }
   },
   "reference": {

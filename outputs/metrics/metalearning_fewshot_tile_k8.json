@@ -533,6 +533,175 @@
           ]
         }
       ]
+    },
+    "regad_meta_bank": {
+      "mean": {
+        "image_AUROC": 0.9532,
+        "image_F1Score": 0.9318,
+        "pixel_AUROC": 0.9244,
+        "pixel_F1Score": 0.5458,
+        "adapt_and_test_seconds": 12.2,
+        "memory_bank_rows": 25088.0,
+        "memory_bank_MB": 42.88,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.006,
+        "image_F1Score": 0.0071,
+        "pixel_AUROC": 0.0007,
+        "pixel_F1Score": 0.0017,
+        "adapt_and_test_seconds": 0.8641,
+        "memory_bank_rows": 0.0,
+        "memory_bank_MB": 0.0,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.9473304748535156,
+          "image_F1Score": 0.9318181872367859,
+          "pixel_AUROC": 0.9244070053100586,
+          "pixel_F1Score": 0.5480889081954956,
+          "adapt_and_test_seconds": 13.4,
+          "memory_bank_rows": 25088,
+          "memory_bank_MB": 42.88,
+          "seed": 0,
+          "support": [
+            "003.png",
+            "009.png",
+            "017.png",
+            "060.png",
+            "069.png",
+            "115.png",
+            "142.png",
+            "189.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9613996744155884,
+          "image_F1Score": 0.9404761791229248,
+          "pixel_AUROC": 0.9235124588012695,
+          "pixel_F1Score": 0.544003963470459,
+          "adapt_and_test_seconds": 11.4,
+          "memory_bank_rows": 25088,
+          "memory_bank_MB": 42.88,
+          "seed": 1,
+          "support": [
+            "007.png",
+            "032.png",
+            "105.png",
+            "114.png",
+            "169.png",
+            "188.png",
+            "214.png",
+            "218.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9509379863739014,
+          "image_F1Score": 0.9230769276618958,
+          "pixel_AUROC": 0.9252313375473022,
+          "pixel_F1Score": 0.5453835129737854,
+          "adapt_and_test_seconds": 11.8,
+          "memory_bank_rows": 25088,
+          "memory_bank_MB": 42.88,
+          "seed": 2,
+          "support": [
+            "021.png",
+            "024.png",
+            "058.png",
+            "067.png",
+            "093.png",
+            "103.png",
+            "185.png",
+            "186.png"
+          ]
+        }
+      ],
+      "checkpoint": "results/RegAD/tile/k2/model.pt"
+    },
+    "regad_nometa_bank": {
+      "mean": {
+        "image_AUROC": 0.8101,
+        "image_F1Score": 0.854,
+        "pixel_AUROC": 0.7839,
+        "pixel_F1Score": 0.2749,
+        "adapt_and_test_seconds": 11.7,
+        "memory_bank_rows": 25088.0,
+        "memory_bank_MB": 42.88,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0325,
+        "image_F1Score": 0.0203,
+        "pixel_AUROC": 0.0046,
+        "pixel_F1Score": 0.004,
+        "adapt_and_test_seconds": 0.3266,
+        "memory_bank_rows": 0.0,
+        "memory_bank_MB": 0.0,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.7821067571640015,
+          "image_F1Score": 0.8410256505012512,
+          "pixel_AUROC": 0.7779300212860107,
+          "pixel_F1Score": 0.26926547288894653,
+          "adapt_and_test_seconds": 12.1,
+          "memory_bank_rows": 25088,
+          "memory_bank_MB": 42.88,
+          "seed": 0,
+          "support": [
+            "003.png",
+            "009.png",
+            "017.png",
+            "060.png",
+            "069.png",
+            "115.png",
+            "142.png",
+            "189.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.8556997776031494,
+          "image_F1Score": 0.8826816082000732,
+          "pixel_AUROC": 0.7890012860298157,
+          "pixel_F1Score": 0.2779276669025421,
+          "adapt_and_test_seconds": 11.3,
+          "memory_bank_rows": 25088,
+          "memory_bank_MB": 42.88,
+          "seed": 1,
+          "support": [
+            "007.png",
+            "032.png",
+            "105.png",
+            "114.png",
+            "169.png",
+            "188.png",
+            "214.png",
+            "218.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.792568564414978,
+          "image_F1Score": 0.8383838534355164,
+          "pixel_AUROC": 0.784683108329773,
+          "pixel_F1Score": 0.27756553888320923,
+          "adapt_and_test_seconds": 11.7,
+          "memory_bank_rows": 25088,
+          "memory_bank_MB": 42.88,
+          "seed": 2,
+          "support": [
+            "021.png",
+            "024.png",
+            "058.png",
+            "067.png",
+            "093.png",
+            "103.png",
+            "185.png",
+            "186.png"
+          ]
+        }
+      ]
     }
   },
   "reference": {

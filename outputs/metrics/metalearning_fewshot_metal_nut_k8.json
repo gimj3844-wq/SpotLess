@@ -1,0 +1,182 @@
+{
+  "target": "metal_nut",
+  "shot": 8,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "protocol": "대상 카테고리 train/good에서 seed별로 K장을 뽑아 적응, 대상 테스트셋 전체로 평가. 모든 방법이 같은 support를 사용. F1은 테스트셋 기준 adaptive 임계값.",
+  "test_images": 115,
+  "methods": {
+    "patchcore_kshot": {
+      "mean": {
+        "image_AUROC": 0.9772,
+        "image_F1Score": 0.9635,
+        "pixel_AUROC": 0.9763,
+        "pixel_F1Score": 0.8038,
+        "pixel_AUPRO": 0.9106,
+        "adapt_and_test_seconds": 36.9,
+        "memory_bank_MB": 48.0,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0064,
+        "image_F1Score": 0.003,
+        "pixel_AUROC": 0.0011,
+        "pixel_F1Score": 0.0079,
+        "pixel_AUPRO": 0.0047,
+        "adapt_and_test_seconds": 0.1414,
+        "memory_bank_MB": 0.0,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.9848484992980957,
+          "image_F1Score": 0.9677419066429138,
+          "pixel_AUROC": 0.976220965385437,
+          "pixel_F1Score": 0.8051905632019043,
+          "pixel_AUPRO": 0.9107056856155396,
+          "adapt_and_test_seconds": 37.1,
+          "memory_bank_MB": 48.0,
+          "seed": 0,
+          "support": [
+            "003.png",
+            "008.png",
+            "016.png",
+            "058.png",
+            "066.png",
+            "109.png",
+            "136.png",
+            "181.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9692082405090332,
+          "image_F1Score": 0.9613259434700012,
+          "pixel_AUROC": 0.9749394655227661,
+          "pixel_F1Score": 0.7934805154800415,
+          "pixel_AUPRO": 0.9048131704330444,
+          "adapt_and_test_seconds": 36.8,
+          "memory_bank_MB": 48.0,
+          "seed": 1,
+          "support": [
+            "007.png",
+            "031.png",
+            "100.png",
+            "109.png",
+            "162.png",
+            "180.png",
+            "205.png",
+            "208.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9775171279907227,
+          "image_F1Score": 0.9613259434700012,
+          "pixel_AUROC": 0.9777525067329407,
+          "pixel_F1Score": 0.8127975463867188,
+          "pixel_AUPRO": 0.9163283109664917,
+          "adapt_and_test_seconds": 36.8,
+          "memory_bank_MB": 48.0,
+          "seed": 2,
+          "support": [
+            "020.png",
+            "023.png",
+            "055.png",
+            "064.png",
+            "089.png",
+            "098.png",
+            "177.png",
+            "178.png"
+          ]
+        }
+      ]
+    },
+    "patchcore_mnv3_kshot": {
+      "mean": {
+        "image_AUROC": 0.9855,
+        "image_F1Score": 0.9659,
+        "pixel_AUROC": 0.9835,
+        "pixel_F1Score": 0.8285,
+        "pixel_AUPRO": 0.9184,
+        "adapt_and_test_seconds": 26.5,
+        "memory_bank_MB": 4.75,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0031,
+        "image_F1Score": 0.0053,
+        "pixel_AUROC": 0.0012,
+        "pixel_F1Score": 0.0065,
+        "pixel_AUPRO": 0.0018,
+        "adapt_and_test_seconds": 0.1633,
+        "memory_bank_MB": 0.0,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.9897360801696777,
+          "image_F1Score": 0.9732620120048523,
+          "pixel_AUROC": 0.9817618131637573,
+          "pixel_F1Score": 0.8200117349624634,
+          "pixel_AUPRO": 0.9158212542533875,
+          "adapt_and_test_seconds": 26.5,
+          "memory_bank_MB": 4.75,
+          "seed": 0,
+          "support": [
+            "003.png",
+            "008.png",
+            "016.png",
+            "058.png",
+            "066.png",
+            "109.png",
+            "136.png",
+            "181.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9824047088623047,
+          "image_F1Score": 0.9629629850387573,
+          "pixel_AUROC": 0.9841058850288391,
+          "pixel_F1Score": 0.8298777341842651,
+          "pixel_AUPRO": 0.9197803139686584,
+          "adapt_and_test_seconds": 26.3,
+          "memory_bank_MB": 4.75,
+          "seed": 1,
+          "support": [
+            "007.png",
+            "031.png",
+            "100.png",
+            "109.png",
+            "162.png",
+            "180.png",
+            "205.png",
+            "208.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9843597412109375,
+          "image_F1Score": 0.9613259434700012,
+          "pixel_AUROC": 0.9845512509346008,
+          "pixel_F1Score": 0.8356630802154541,
+          "pixel_AUPRO": 0.9196659326553345,
+          "adapt_and_test_seconds": 26.7,
+          "memory_bank_MB": 4.75,
+          "seed": 2,
+          "support": [
+            "020.png",
+            "023.png",
+            "055.png",
+            "064.png",
+            "089.png",
+            "098.png",
+            "177.png",
+            "178.png"
+          ]
+        }
+      ]
+    }
+  },
+  "reference": {}
+}

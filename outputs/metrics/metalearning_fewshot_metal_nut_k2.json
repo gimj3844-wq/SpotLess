@@ -1,0 +1,146 @@
+{
+  "target": "metal_nut",
+  "shot": 2,
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "protocol": "대상 카테고리 train/good에서 seed별로 K장을 뽑아 적응, 대상 테스트셋 전체로 평가. 모든 방법이 같은 support를 사용. F1은 테스트셋 기준 adaptive 임계값.",
+  "test_images": 115,
+  "methods": {
+    "patchcore_kshot": {
+      "mean": {
+        "image_AUROC": 0.9123,
+        "image_F1Score": 0.9372,
+        "pixel_AUROC": 0.964,
+        "pixel_F1Score": 0.7444,
+        "pixel_AUPRO": 0.8667,
+        "adapt_and_test_seconds": 16.9333,
+        "memory_bank_MB": 12.0,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0388,
+        "image_F1Score": 0.0132,
+        "pixel_AUROC": 0.0062,
+        "pixel_F1Score": 0.029,
+        "pixel_AUPRO": 0.0151,
+        "adapt_and_test_seconds": 0.8994,
+        "memory_bank_MB": 0.0,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.9271750450134277,
+          "image_F1Score": 0.936170220375061,
+          "pixel_AUROC": 0.9713622331619263,
+          "pixel_F1Score": 0.7774789929389954,
+          "pixel_AUPRO": 0.8833721876144409,
+          "adapt_and_test_seconds": 18.2,
+          "memory_bank_MB": 12.0,
+          "seed": 0,
+          "support": [
+            "140.png",
+            "186.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9506354331970215,
+          "image_F1Score": 0.9538461565971375,
+          "pixel_AUROC": 0.96450275182724,
+          "pixel_F1Score": 0.748888373374939,
+          "pixel_AUPRO": 0.8698092699050903,
+          "adapt_and_test_seconds": 16.2,
+          "memory_bank_MB": 12.0,
+          "seed": 1,
+          "support": [
+            "103.png",
+            "112.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.859237551689148,
+          "image_F1Score": 0.9214659929275513,
+          "pixel_AUROC": 0.9561550617218018,
+          "pixel_F1Score": 0.7068326473236084,
+          "pixel_AUPRO": 0.8468983173370361,
+          "adapt_and_test_seconds": 16.4,
+          "memory_bank_MB": 12.0,
+          "seed": 2,
+          "support": [
+            "057.png",
+            "183.png"
+          ]
+        }
+      ]
+    },
+    "patchcore_mnv3_kshot": {
+      "mean": {
+        "image_AUROC": 0.915,
+        "image_F1Score": 0.9317,
+        "pixel_AUROC": 0.9667,
+        "pixel_F1Score": 0.746,
+        "pixel_AUPRO": 0.8656,
+        "adapt_and_test_seconds": 11.0667,
+        "memory_bank_MB": 1.188,
+        "seed": 1.0
+      },
+      "std": {
+        "image_AUROC": 0.0153,
+        "image_F1Score": 0.0073,
+        "pixel_AUROC": 0.0078,
+        "pixel_F1Score": 0.0348,
+        "pixel_AUPRO": 0.0191,
+        "adapt_and_test_seconds": 0.2494,
+        "memory_bank_MB": 0.0,
+        "seed": 0.8165
+      },
+      "per_seed": [
+        {
+          "image_AUROC": 0.9281525015830994,
+          "image_F1Score": 0.9247311949729919,
+          "pixel_AUROC": 0.9734847545623779,
+          "pixel_F1Score": 0.7733198404312134,
+          "pixel_AUPRO": 0.8760209679603577,
+          "adapt_and_test_seconds": 11.4,
+          "memory_bank_MB": 1.188,
+          "seed": 0,
+          "support": [
+            "140.png",
+            "186.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.9232648611068726,
+          "image_F1Score": 0.9417989253997803,
+          "pixel_AUROC": 0.9707924127578735,
+          "pixel_F1Score": 0.7676672339439392,
+          "pixel_AUPRO": 0.882047176361084,
+          "adapt_and_test_seconds": 11.0,
+          "memory_bank_MB": 1.188,
+          "seed": 1,
+          "support": [
+            "103.png",
+            "112.png"
+          ]
+        },
+        {
+          "image_AUROC": 0.8934506177902222,
+          "image_F1Score": 0.9285714030265808,
+          "pixel_AUROC": 0.9557381868362427,
+          "pixel_F1Score": 0.6969311833381653,
+          "pixel_AUPRO": 0.8387823700904846,
+          "adapt_and_test_seconds": 10.8,
+          "memory_bank_MB": 1.188,
+          "seed": 2,
+          "support": [
+            "057.png",
+            "183.png"
+          ]
+        }
+      ]
+    }
+  },
+  "reference": {}
+}

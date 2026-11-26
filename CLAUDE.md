@@ -189,6 +189,14 @@ SpotLess/
 - wood 임계값 31.6은 anomalib이 테스트셋으로 정한 값이라 낙관적. 재생성: `python src/deploy/patchcore_onnx.py export` (체크포인트 `results/compression/patchcore_mnv3_cs0.01_wood.ckpt` 필요), 검증: `... verify`
 - 주의: 저장소 루트 `deploy/`(배포 파일)와 `src/deploy/`(코드)는 이름이 같아, 대시보드에서는 `sys.path.insert(0, src)` 후 `from deploy.patchcore_onnx import PatchCoreONNX`로 불러온다
 
+## 13주차: RegAD 특징 + 메모리 뱅크, metal_nut few-shot (11/22)
+
+- `fewshot_eval.py`에 `regad_meta_bank`(RegAD 메타학습 특징 + 최근접 거리, 증강 없음), `regad_meta_bank_aug`(RegAD 증강 22배 → greedy coreset으로 같은 크기), `regad_nometa_bank` 추가. 모두 K=2 메타학습 모델 공용, 학습 없음. `--aupro`로 anomalib 비교군에 AUPRO 추가
+- 결과(K=2): 위치별 가우시안 2,406 MB → 메모리 뱅크 10.7 MB. 증강 없으면 Pixel이 떨어지고(tile 0.943→0.918, wood 0.950→0.923), 증강+coreset이면 거의 회복(0.941, 0.942) 단 등록에 약 4분. 메타학습 효과는 메모리 뱅크에서 더 큼(tile Pixel 0.753→0.918). 증강+coreset은 K=8에서 회당 1시간 이상이라 K=2만 실행
+- 그래도 대시보드 탑재는 경량 PatchCore 유지: tile 1.000/0.956, wood 0.986/0.936, 메모리 뱅크 1.2 MB, 등록 0.3초
+- metal_nut(물체형, PatchCore만 — 기존 RegAD는 metal_nut을 메타학습에 써서 제외): MobileNetV3가 WRN-50 이상. K=2 Image 0.915±0.015·Pixel 0.967·AUPRO 0.866, K=8 0.986·0.984·0.918. 물체형은 정상 2장으로는 판별이 불안정(WRN-50 Image ±0.039) → 4장 이상 권장
+- 그림 `python src/visualization/week13_figures.py` → `outputs/figures/regad_bank_k2.png`, `metal_nut_fewshot.png`. **13주차로 새 실험 종료**
+
 ## 작업 시 참고 사항
 
 - 코드 작성 시 위 증강 방침·폴더 구조·카테고리 결정을 기본값으로 따를 것
