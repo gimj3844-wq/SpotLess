@@ -1,0 +1,137 @@
+{
+  "category": "wood",
+  "samples": [
+    "000.png",
+    "001.png"
+  ],
+  "layout": "1024×256 = 원본 | 정답 마스크 | 이상 히트맵 | 예측 마스크 (anomalib 결과 이미지)",
+  "note": "히트맵 색 세기는 모델마다 정규화 기준이 달라 모델끼리 직접 비교하지 않는다",
+  "models": [
+    {
+      "label": "FastFlow",
+      "folder": "fastflow",
+      "setting": "ResNet-18, 50에폭",
+      "defect_types": [
+        "color",
+        "combined",
+        "good",
+        "hole",
+        "liquid",
+        "scratch"
+      ],
+      "metrics": {
+        "image_AUROC": 0.9965,
+        "pixel_AUROC": 0.9569
+      },
+      "source": "results/Fastflow/MVTecAD/wood/v0/images"
+    },
+    {
+      "label": "PatchCore",
+      "folder": "patchcore",
+      "setting": "WRN-50, coreset 10%",
+      "defect_types": [
+        "color",
+        "combined",
+        "good",
+        "hole",
+        "liquid",
+        "scratch"
+      ],
+      "metrics": {
+        "image_AUROC": 0.9851,
+        "pixel_AUROC": 0.9314
+      },
+      "source": "results/Patchcore/MVTecAD/wood/v1/images"
+    },
+    {
+      "label": "PaDiM",
+      "folder": "padim",
+      "setting": "ResNet-18",
+      "defect_types": [
+        "color",
+        "combined",
+        "good",
+        "hole",
+        "liquid",
+        "scratch"
+      ],
+      "metrics": {
+        "image_AUROC": 0.9807,
+        "pixel_AUROC": 0.9145
+      },
+      "source": "results/Padim/MVTecAD/wood/v0/images"
+    },
+    {
+      "label": "WinCLIP",
+      "folder": "winclip",
+      "setting": "제로샷, 학습 없음",
+      "defect_types": [
+        "color",
+        "combined",
+        "good",
+        "hole",
+        "liquid",
+        "scratch"
+      ],
+      "metrics": {
+        "image_AUROC": 0.9763,
+        "pixel_AUROC": 0.851
+      },
+      "source": "results/WinClip/MVTecAD/wood/v0/images"
+    },
+    {
+      "label": "EfficientAD",
+      "folder": "efficientad",
+      "setting": "1,000 steps",
+      "defect_types": [
+        "color",
+        "combined",
+        "good",
+        "hole",
+        "liquid",
+        "scratch"
+      ],
+      "metrics": {
+        "image_AUROC": 0.986,
+        "pixel_AUROC": 0.7782
+      },
+      "source": "results/EfficientAd/MVTecAD/wood/v1/images"
+    },
+    {
+      "label": "Reverse Distillation",
+      "folder": "reverse_distillation",
+      "setting": "WRN-50, 20에폭",
+      "defect_types": [
+        "color",
+        "combined",
+        "good",
+        "hole",
+        "liquid",
+        "scratch"
+      ],
+      "metrics": {
+        "image_AUROC": 0.8605,
+        "pixel_AUROC": 0.8737
+      },
+      "source": "results/ReverseDistillation/MVTecAD/wood/v0/images"
+    },
+    {
+      "label": "Autoencoder",
+      "folder": "autoencoder",
+      "setting": "직접 구현, 200에폭",
+      "defect_types": [
+        "color",
+        "combined",
+        "good",
+        "hole",
+        "liquid",
+        "scratch"
+      ],
+      "metrics": {
+        "image_AUROC": 0.943,
+        "pixel_AUROC": 0.7898
+      },
+      "source": "results/Autoencoder/MVTecAD/wood/v0/images"
+    }
+  ]
+}
