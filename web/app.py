@@ -31,18 +31,7 @@ DATA_ROOT = Path(
         str(HOME / "Downloads" / "mvtec_anomaly_detection.tar" / "mvtec_anomaly_detection"),
     )
 )
-PATCHCORE_RESULTS = Path(
-    os.getenv(
-        "SPOTLESS_PATCHCORE_RESULTS",
-        str(HOME / "OneDrive" / "Desktop" / "캡디 2" / "SpotLess_patchcore_share" / "results_images"),
-    )
-)
-EFFICIENTAD_RESULTS = Path(
-    os.getenv(
-        "SPOTLESS_EFFICIENTAD_RESULTS",
-        str(HOME / "OneDrive" / "Desktop" / "캡디 2" / "SpotLess_efficientad_share" / "results_images"),
-    )
-)
+
 
 def discover_defects(data_root: Path) -> dict[str, list[str]]:
     """Discover MVTec categories and test defect folders present on disk."""
@@ -160,27 +149,6 @@ def seconds_label(value) -> str:
     if seconds >= 60:
         return f"{int(seconds // 60)}분 {int(round(seconds % 60))}초"
     return f"{seconds:.1f}초"
-
-
-def find_padim_image_roots() -> list[Path]:
-    results_root = PROJECT_ROOT / "results"
-    local_runs = sorted(
-        results_root.glob("padim_cpu_trial_*/Padim/MVTecAD/wood/v*/images"),
-        key=lambda path: path.stat().st_mtime,
-        reverse=True,
-    )
-    asset_root = PROJECT_ROOT / "web" / "assets" / "padim" / "wood"
-    return [*local_runs, asset_root]
-
-def find_fastflow_image_roots() -> list[Path]:
-    results_root = PROJECT_ROOT / "results"
-    local_runs = sorted(
-        results_root.glob("fastflow_cpu_trial_*/Fastflow/MVTecAD/wood/v*/images"),
-        key=lambda path: path.stat().st_mtime,
-        reverse=True,
-    )
-    asset_root = PROJECT_ROOT / "web" / "assets" / "fastflow" / "wood"
-    return [*local_runs, asset_root]
 
 
 def get_patchcore_runtime():
@@ -430,6 +398,16 @@ def render_model_comparison() -> None:
         table_rows.append(entry)
     st.dataframe(pd.DataFrame(table_rows).set_index("모델").style.format("{:.4f}"), use_container_width=True)
 
+    st.markdown("#### 경량화 단계별 변화")
+    compression_stages_figure = PROJECT_ROOT / "outputs" / "figures" / "compression_stages_wood.png"
+    if compression_stages_figure.exists():
+        st.image(
+            str(compression_stages_figure),
+            caption="경량화 단계별 크기·CPU 1스레드 추론 시간·정확도 (wood)",
+            use_container_width=True,
+        )
+    else:
+        st.info("경량화 단계 그래프를 찾지 못했습니다.")
     st.markdown("#### 검사 목적에 따른 모델 선택")
     st.caption("MVTec wood·tile 실험 결과를 바탕으로 용도별 선택 기준을 안내합니다.")
 
@@ -477,75 +455,50 @@ def render_model_comparison() -> None:
         st.info(f"모델 선택 안내를 불러오지 못했습니다: {error}")
 
     st.markdown("#### 결함 이미지 결과 비교")
-    st.caption("PatchCore, EfficientAD, PaDiM, FastFlow와 WinCLIP의 결함 시각화 결과를 비교합니다.")
-    if PATCHCORE_RESULTS.exists() and EFFICIENTAD_RESULTS.exists():
-        available_defects = sorted(
-            folder.name
-            for folder in PATCHCORE_RESULTS.iterdir()
-            if folder.is_dir() and (EFFICIENTAD_RESULTS / folder.name).is_dir()
-        )
-        if available_defects:
-            defect = st.selectbox("결함 종류", available_defects)
-            patch_dir = PATCHCORE_RESULTS / defect
-            efficient_dir = EFFICIENTAD_RESULTS / defect
-            patch_names = {path.name for path in patch_dir.glob("*.png")}
-            efficient_names = {path.name for path in efficient_dir.glob("*.png")}
-            sample_names = sorted(patch_names & efficient_names)
-            if sample_names:
-                sample_name = st.selectbox("샘플 이미지", sample_names)
-                padim_roots = find_padim_image_roots()
-                padim_image = next(
-                    (root / defect / sample_name for root in padim_roots if (root / defect / sample_name).exists()),
-                    None,
-                )
-                fastflow_roots = find_fastflow_image_roots()
-                fastflow_image = next(
-                    (root / defect / sample_name for root in fastflow_roots if (root / defect / sample_name).exists()),
-                    None,
-                )
-                winclip_image = (
-                    PROJECT_ROOT
-                    / "outputs"
-                    / "visualizations"
-                    / "wood"
-                    / "winclip"
-                    / defect
-                    / sample_name
-                )
-                panels = [
-                    ("PatchCore", patch_dir / sample_name, None),
-                    ("EfficientAD · 1,000 steps", efficient_dir / sample_name, None),
-                    ("PaDiM", padim_image, "이번에 CPU로 실행한 PaDiM 결과입니다."),
-                    (
-                        "FastFlow · 1에폭 예비 실행",
-                        fastflow_image,
-                        "1에폭 예비 시각화입니다. 성능표의 50에폭 FastFlow 수치와 다른 실행 결과입니다.",
-                    ),
-                    (
-                        "WinCLIP · zero-shot",
-                        winclip_image if winclip_image.exists() else None,
-                        "wood의 good, color, combined, hole, liquid, scratch 유형별 예시 이미지입니다. 성능 비교 지표는 전체 평가 결과를 기준으로 확인해 주세요.",
-                    ),
-                ]
-                for row_start in range(0, len(panels), 2):
-                    columns = st.columns(2)
-                    for column, (model_name, image_path, note) in zip(columns, panels[row_start:row_start + 2]):
-                        with column:
-                            st.markdown(f"##### {model_name}")
-                            if image_path:
-                                st.image(str(image_path), use_container_width=True)
-                                if note:
-                                    st.caption(note)
-                            else:
-                                st.info("이 결함 종류의 시각화 자료가 아직 없습니다.")
-                st.caption("각 결과 이미지는 원본, 정답 마스크, 이상 히트맵, 예측 마스크 순서입니다.")
-            else:
-                st.warning("두 모델 결과 폴더에서 공통 샘플 이미지를 찾지 못했습니다.")
-        else:
-            st.warning("두 모델의 공통 결함 폴더를 찾지 못했습니다.")
+    st.caption("최종 학습 모델 7종의 wood 결과를 비교합니다. 히트맵 색 세기는 모델별 정규화 기준이 달라 모델끼리 직접 비교하지 않습니다.")
+    final_assets_dir = PROJECT_ROOT / "web" / "assets" / "final"
+    manifest_path = final_assets_dir / "manifest.json"
+    if not manifest_path.exists():
+        st.warning("최종 시각화 자료를 찾지 못했습니다. 저장소의 web/assets/final 폴더를 확인해 주시기 바랍니다.")
     else:
-        st.warning("결함 예측 시각화 자료를 찾을 수 없습니다. 결과 파일 경로를 확인해 주시기 바랍니다.")
-
+        try:
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            final_models = manifest.get("models", [])
+            defect_types = sorted(
+                set.intersection(*(set(model.get("defect_types", [])) for model in final_models))
+            ) if final_models else []
+            if not final_models or not defect_types:
+                st.warning("최종 시각화 manifest에서 모델 또는 결함 종류를 찾지 못했습니다.")
+            else:
+                defect = st.selectbox("결함 종류", defect_types, key="final_heatmap_defect")
+                candidate_samples = manifest.get("samples", [])
+                sample_names = [
+                    name for name in candidate_samples
+                    if any((final_assets_dir / model["folder"] / "wood" / defect / name).is_file()
+                           for model in final_models if defect in model.get("defect_types", []))
+                ]
+                if not sample_names:
+                    st.warning("선택한 결함 종류의 최종 샘플 이미지를 찾지 못했습니다.")
+                else:
+                    sample_name = st.selectbox("샘플 이미지", sample_names, key="final_heatmap_sample")
+                    columns = st.columns(2)
+                    for index, model in enumerate(final_models):
+                        image_path = final_assets_dir / model["folder"] / "wood" / defect / sample_name
+                        with columns[index % 2]:
+                            st.markdown(f"##### {model.get('label', model['folder'])}")
+                            if image_path.is_file():
+                                st.image(str(image_path), use_container_width=True)
+                                metrics = model.get("metrics", {})
+                                st.caption(
+                                    f"{model.get('setting', '설정 기록 없음')} · "
+                                    f"Image AUROC {float(metrics.get('image_AUROC', 0)):.3f} · "
+                                    f"Pixel AUROC {float(metrics.get('pixel_AUROC', 0)):.3f}"
+                                )
+                            else:
+                                st.info("이 모델의 해당 시각화 자료가 없습니다.")
+                st.caption(manifest.get("note", "각 이미지는 원본, 정답 마스크, 이상 히트맵, 예측 마스크 순서입니다."))
+        except (OSError, json.JSONDecodeError, KeyError, TypeError, ValueError) as error:
+            st.warning(f"최종 시각화 자료를 읽지 못했습니다: {error}")
 
 def render_research_experiment_details(wood_rows: list[dict]) -> None:
     """Show experiment settings and the separately evaluated supervised baseline."""
