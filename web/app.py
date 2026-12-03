@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import json
 import os
+import random
 import sys
 from io import BytesIO
 from pathlib import Path
@@ -175,39 +176,183 @@ def colorize_heatmap(values: np.ndarray) -> Image.Image:
     return Image.fromarray(rgb, mode="RGB")
 
 
-def render_prediction(image: Image.Image, result: dict, runtime, product: str) -> None:
+DEMO_DIR = PROJECT_ROOT / "outputs" / "demo_images"
+PRODUCT_LABELS = {"wood": "목재 (wood)", "tile": "타일 (tile)", "metal_nut": "금속 너트 (metal_nut)"}
+DEFECT_LABELS = {
+    "scratch": "긁힘", "hole": "구멍", "color": "변색", "liquid": "얼룩", "combined": "복합 결함",
+    "crack": "균열", "glue_strip": "접착제 자국", "gray_stroke": "회색 줄", "oil": "기름", "rough": "거칠어짐",
+    "bent": "휘어짐", "flip": "뒤집힘",
+}
+# 시연용 예시 세트로 바로 등록할 때의 설정 (outputs/demo_images/README.md와 같음)
+DEMO_REGISTRATION = {
+    "tile": {"margin": 1.2, "note": "정상 2장 · 평평한 표면"},
+    "metal_nut": {"margin": 1.0, "note": "정상 8장 · 물체형이라 여유 계수 ×1.0"},
+}
+FORMAT_LABELS = {"fp32": "기본 (FP32)", "int8": "더 가벼운 버전 (INT8)"}
+
+
+def product_label(product: str) -> str:
+    return PRODUCT_LABELS.get(product, product)
+
+
+DEMO_TRUTH: dict[str, str] = {}  # "wood 3" → "결함 · 긁힘" (검사 결과 아래에 정답으로 보여줌)
+
+
+def demo_samples(product: str) -> list[tuple[str, str, Path]]:
+    """시연용 사진 세트(outputs/demo_images)에서 (번호 이름, 정답, 경로)를 돌려준다.
+    정상·결함이 미리 드러나지 않게 순서를 섞고(제품마다 고정), 이름은 'wood 1'처럼 번호만 붙인다."""
+    root = DEMO_DIR / product
+    if not root.is_dir():
+        return []
+    samples = []
+    for folder in sorted(root.iterdir()):
+        if not folder.is_dir() or folder.name == "register":
+            continue
+        kind = folder.name.removeprefix("defect_")
+        truth = "정상" if folder.name == "normal" else f"결함 · {DEFECT_LABELS.get(kind, kind)}"
+        samples += [(truth, path) for path in sorted(folder.glob("*.png"))]
+    random.Random(product).shuffle(samples)
+    named = [(f"{product} {index + 1}", truth, path) for index, (truth, path) in enumerate(samples)]
+    DEMO_TRUTH.update({name: truth for name, truth, _ in named})
+    return named
+
+
+def pick_demo_image(product: str, key: str) -> tuple[Image.Image | None, str | None]:
+    """예시 사진을 번호 이름으로 보여주고 클릭한 사진을 돌려준다 (정답은 검사 후에만 표시)."""
+    samples = demo_samples(product)
+    if not samples:
+        st.info("이 제품은 준비된 예시 사진이 없습니다. '직접 업로드' 탭을 사용해 주세요.")
+        return None, None
+    state_key = f"demo_pick_{key}_{product}"
+    columns = st.columns(6)
+    for index, (name, _, path) in enumerate(samples):
+        with columns[index % 6]:
+            st.image(str(path), use_container_width=True)
+            selected = st.session_state.get(state_key) == str(path)
+            if st.button(name, key=f"{state_key}_{index}", use_container_width=True,
+                         type="primary" if selected else "secondary"):
+                st.session_state[state_key] = str(path)
+                st.rerun()
+    chosen = st.session_state.get(state_key)
+    if not chosen:
+        st.caption("검사할 사진을 선택하세요. 학습에 쓰지 않은 MVTec AD 테스트 이미지이며, 정상인지 결함인지는 검사 후에 확인할 수 있습니다.")
+        return None, None
+    path = Path(chosen)
+    name = next((item_name for item_name, _, item_path in samples if item_path == path), path.stem)
+    return Image.open(path).convert("RGB"), name
+
+
+def render_truth(label: str | None, is_defect: bool) -> None:
+    """예시 사진이면 실제 정답을 판정 결과와 함께 보여준다."""
+    truth = DEMO_TRUTH.get(label or "")
+    if not truth:
+        return
+    matched = truth.startswith("결함") == is_defect
+    st.markdown(
+        f"<div class='truth'>실제 정답 <b>{truth}</b> · "
+        f"{'AI 판정과 일치' if matched else 'AI 판정과 다름'}</div>",
+        unsafe_allow_html=True,
+    )
+
+
+def step_header(number: int, title: str, hint: str = "") -> None:
+    st.markdown(
+        f"<div class='step'><span class='step-num'>{number:02d}</span><span class='step-title'>{title}</span>"
+        f"<span class='step-hint'>{hint}</span></div>",
+        unsafe_allow_html=True,
+    )
+
+
+def render_score_gauge(score: float, threshold: float, is_defect: bool) -> None:
+    """기준선을 가운데 둔 막대로 '기준보다 얼마나 높은지/낮은지'를 보여준다."""
+    ratio = score / threshold if threshold else 0.0
+    position = float(np.clip(ratio / 2.0, 0.02, 0.98)) * 100  # 기준(×1.0)이 막대 가운데
+    color = "#e05a47" if is_defect else "#3fa66b"
+    st.markdown(
+        f"""
+        <div class='gauge-wrap'>
+          <div class='gauge'>
+            <div class='gauge-fill' style='width:{position:.1f}%;background:{color}'></div>
+            <div class='gauge-line'></div>
+          </div>
+          <div class='gauge-labels'><span>0</span><span>판정 기준</span><span>기준 ×2</span></div>
+          <div class='gauge-text'>이상 점수 / 판정 기준 = <b>{ratio:.2f}</b></div>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+
+def render_prediction(image: Image.Image, result: dict, runtime, product: str, label: str | None = None) -> None:
     """Show one actual ONNX prediction with its decision, heatmap, and measured runtime."""
     is_defect = result["is_defect"]
     if is_defect:
-        st.error("결함이 의심됩니다")
+        st.markdown(
+            "<div class='verdict bad'><div class='verdict-tag'>RESULT</div><div class='verdict-title'>결함 의심</div>"
+            "<div class='verdict-sub'>히트맵의 붉은 영역이 정상 이미지와 가장 다른 위치입니다.</div></div>",
+            unsafe_allow_html=True,
+        )
     else:
-        st.success("정상으로 판정했습니다")
-
-    cols = st.columns(4)
-    cols[0].metric("이상 점수", f"{result['score']:.2f}")
-    cols[1].metric("판정 기준", f"{result['threshold']:.2f}")
-    cols[2].metric("추론 시간", f"{result['ms']:.1f} ms")
-    bank_mb = runtime.bank(product).nbytes / 2**20
-    format_info = runtime.formats[result["format"]]
-    cols[3].metric("모델 + 메모리 뱅크", f"{format_info['size_MB'] + bank_mb:.1f} MB")
+        st.markdown(
+            "<div class='verdict good'><div class='verdict-tag'>RESULT</div><div class='verdict-title'>정상</div>"
+            "<div class='verdict-sub'>이상 점수가 판정 기준보다 낮습니다.</div></div>",
+            unsafe_allow_html=True,
+        )
+    render_truth(label, is_defect)
+    render_score_gauge(result["score"], result["threshold"], is_defect)
 
     heatmap = colorize_heatmap(result["heatmap"])
     original = image.convert("RGB").resize(heatmap.size, Image.Resampling.BILINEAR)
     overlay = Image.blend(original, heatmap, alpha=0.42)
     image_cols = st.columns(2)
     with image_cols[0]:
-        st.markdown("##### 원본 이미지")
+        st.markdown("<div class='label'>입력 이미지</div>", unsafe_allow_html=True)
         st.image(image, use_container_width=True)
     with image_cols[1]:
-        st.markdown("##### 결함 위치 히트맵")
+        st.markdown("<div class='label'>이상 히트맵</div>", unsafe_allow_html=True)
         st.image(overlay, use_container_width=True)
-        st.caption("색이 밝을수록 모델이 이상하다고 본 영역입니다. 이 화면은 정답 마스크가 아닌 추론 결과입니다.")
-    st.caption(f"제품: {product} · 실행 형식: {format_info['label']} · 임계값을 넘으면 결함 의심으로 표시합니다.")
+        st.markdown(
+            "<div class='legend'><span>정상</span><div class='legend-bar'></div><span>의심</span></div>",
+            unsafe_allow_html=True,
+        )
+        st.caption("정답 마스크가 아닌 모델 추론 결과입니다.")
+
+    bank_mb = runtime.bank(product).nbytes / 2**20
+    format_info = runtime.formats[result["format"]]
+    cols = st.columns(4)
+    cols[0].metric("이상 점수", f"{result['score']:.2f}",
+                   help="정상 패치와의 최대 거리. 클수록 정상과 많이 다릅니다.")
+    cols[1].metric("판정 기준", f"{result['threshold']:.2f}",
+                   help="이 값을 넘으면 결함으로 판정합니다. 정상 이미지만으로 정한 값입니다.")
+    cols[2].metric("검사 시간", f"{result['ms']:.1f} ms",
+                   help="CPU 1스레드, 이미지 1장 기준.")
+    cols[3].metric("모델 크기", f"{format_info['size_MB'] + bank_mb:.1f} MB",
+                   help="추론 그래프 + 이 제품의 메모리 뱅크.")
+    st.caption(
+        f"제품: {product_label(product)} · 실행 방식: {FORMAT_LABELS.get(result['format'], format_info['label'])}"
+    )
+
+
+def render_intro() -> None:
+    """처음 보는 사람을 위한 한눈에 보기 (검사 화면 위)."""
+    st.markdown(
+        """
+        <div class='intro'>
+          <p>정상 이미지만 학습한 이상 탐지 모델로 표면 결함을 판정하고 위치를 표시합니다.
+          모델은 경량화한 PatchCore(MobileNetV3 · ONNX, 6 MB)이며 CPU 1스레드에서 이미지 1장에 약 55 ms가 걸립니다.</p>
+          <ol class='flow'>
+            <li><b>입력</b>이미지를 256×256으로 맞춤</li>
+            <li><b>비교</b>각 패치를 정상 패치(메모리 뱅크)와 비교</li>
+            <li><b>판정</b>가장 먼 거리가 기준을 넘으면 결함</li>
+          </ol>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
 
 def render_inspection() -> None:
-    st.subheader("검사")
-    st.caption("이미지를 선택하면 경량 PatchCore가 정상·결함 여부와 의심 위치를 확인합니다.")
+    render_intro()
 
     try:
         runtime = get_patchcore_runtime()
@@ -215,50 +360,54 @@ def render_inspection() -> None:
         st.error(f"경량 PatchCore를 불러오지 못했습니다: {error}")
         return
 
+    products = runtime.products
+    formats = {key: value for key, value in runtime.formats.items() if value["available"]}
     with st.sidebar:
-        st.markdown("### 검사 설정")
-        products = runtime.products
-        product = st.selectbox("제품", products, index=0 if "wood" not in products else products.index("wood"))
-        formats = {key: value for key, value in runtime.formats.items() if value["available"]}
-        format_key = st.radio(
-            "실행 형식",
-            list(formats),
-            format_func=lambda key: formats[key]["label"],
-            horizontal=True,
-        )
-        source = st.radio("검사 이미지", ["MVTec 예시", "직접 업로드"])
+        with st.expander("고급 설정", expanded=False):
+            format_key = st.radio(
+                "실행 방식",
+                list(formats),
+                format_func=lambda key: FORMAT_LABELS.get(key, formats[key]["label"]),
+                help="INT8은 백본만 8비트 정수로 양자화한 버전입니다. 판정 결과는 거의 같고 크기가 줄어듭니다.",
+            )
 
-        selected_image = None
-        selected_label = None
-        if source == "MVTec 예시":
-            sample_root = DATA_ROOT / "wood" / "test"
-            samples = sorted(sample_root.glob("*/*.png")) if sample_root.is_dir() else []
-            if samples:
-                preferred = next((i for i, path in enumerate(samples) if path.parent.name == "scratch"), 0)
-                sample_path = st.selectbox(
-                    "샘플 이미지",
-                    samples,
-                    index=preferred,
-                    format_func=lambda path: f"{path.parent.name} · {path.name}",
-                )
-                selected_image = Image.open(sample_path).convert("RGB")
-                selected_label = f"{sample_path.parent.name} · {sample_path.name}"
-            else:
-                st.warning("wood 예시를 찾지 못했습니다. SPOTLESS_DATA_ROOT 경로를 확인하거나 직접 업로드해 주세요.")
-        else:
-            uploaded = st.file_uploader("검사할 표면 이미지", type=["png", "jpg", "jpeg"], key="inspection_upload")
-            if uploaded is not None:
-                selected_image = Image.open(BytesIO(uploaded.getvalue())).convert("RGB")
-                selected_label = uploaded.name
+    step_header(1, "제품 선택", "다른 제품은 '새 제품 등록'에서 추가")
+    product = st.radio(
+        "제품",
+        products,
+        index=products.index("wood") if "wood" in products else 0,
+        format_func=product_label,
+        horizontal=True,
+        label_visibility="collapsed",
+    )
+
+    step_header(2, "이미지 선택")
+    selected_image, selected_label = None, None
+    tab_demo, tab_upload = st.tabs(["예시 이미지", "직접 업로드"])
+    with tab_demo:
+        demo_image, demo_label = pick_demo_image(product, "inspect")
+    with tab_upload:
+        uploaded = st.file_uploader("검사할 표면 사진", type=["png", "jpg", "jpeg"], key="inspection_upload")
+    if uploaded is not None:
+        selected_image = Image.open(BytesIO(uploaded.getvalue())).convert("RGB")
+        selected_label = f"직접 올린 사진 · {uploaded.name}"
+    elif demo_image is not None:
+        selected_image, selected_label = demo_image, demo_label
 
     if selected_image is None:
-        st.info("wood 이미지로 시작하거나, 새 제품 등록 화면에서 해당 제품의 정상 사진을 먼저 등록해 주세요.")
         return
 
-    st.markdown(f"#### {product} · {selected_label}")
-    if st.button("검사 실행", type="primary", key="run_patchcore_inspection"):
+    step_header(3, "검사", selected_label)
+    preview_cols = st.columns([1, 2])
+    with preview_cols[0]:
+        st.image(selected_image, use_container_width=True)
+    with preview_cols[1]:
+        st.write("")
+        run = st.button("검사 실행", type="primary", key="run_patchcore_inspection", use_container_width=True)
+        st.caption("정상 이미지의 패치들과 비교해 점수와 히트맵을 계산합니다.")
+    if run:
         try:
-            with st.spinner("이미지를 검사하고 있습니다."):
+            with st.spinner("검사 중..."):
                 result = runtime.predict(selected_image, product=product, fmt=format_key)
             st.session_state["last_patchcore_result"] = {
                 "image": selected_image.copy(), "result": result, "product": product, "label": selected_label,
@@ -275,14 +424,30 @@ def render_inspection() -> None:
         and saved["format"] == format_key
         and saved["image"].tobytes() == selected_image.tobytes()
     ):
-        render_prediction(saved["image"], saved["result"], runtime, product)
-    else:
-        st.image(selected_image, caption=selected_label, use_container_width=True)
+        st.divider()
+        render_prediction(saved["image"], saved["result"], runtime, product, saved["label"])
+
+
+def register_and_remember(runtime, name: str, images: list[Image.Image], margin: float) -> None:
+    with st.spinner("등록 중..."):
+        info = runtime.register_product(name, images, margin=margin, persist=False)
+    st.session_state["registered_patchcore_product"] = name
+    st.session_state["registered_patchcore_info"] = info
+    st.session_state.pop(f"margin_{name}", None)  # 슬라이더가 새 여유 계수로 다시 시작하도록
+    st.session_state.pop(f"demo_pick_register_{name}", None)
+    st.success(f"{product_label(name)} 등록 완료 (재학습 없음)")
 
 
 def render_product_registration() -> None:
-    st.subheader("새 제품 등록")
-    st.caption("새 표면의 정상 사진 2장 이상으로 메모리 뱅크를 만들고, 재학습 없이 이어서 검사합니다.")
+    st.markdown(
+        """
+        <div class='intro'>
+          <p>새 제품은 재학습 없이 정상 이미지 2장 이상으로 등록합니다. 정상 이미지의 패치 특징을 메모리 뱅크로 저장하고,
+          판정 기준도 정상 이미지만으로 정합니다. 등록은 1초 이내입니다.</p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
 
     try:
         runtime = get_patchcore_runtime()
@@ -290,82 +455,117 @@ def render_product_registration() -> None:
         st.error(f"경량 PatchCore를 불러오지 못했습니다: {error}")
         return
 
-    product_name = st.text_input("제품 이름", placeholder="예: drone_panel")
-    normal_uploads = st.file_uploader(
-        "정상 사진 업로드 (2장 이상)",
-        type=["png", "jpg", "jpeg"],
-        accept_multiple_files=True,
-        key="register_normal_images",
-        help="결함이 없는 동일 제품 표면을 서로 다른 각도·위치에서 촬영한 사진을 선택해 주세요.",
-    )
-    normal_uploads = normal_uploads or []
-    st.caption("등록 데이터는 현재 앱 세션에만 유지되며 파일로 저장하거나 재학습하지 않습니다.")
-
-    clean_name = product_name.strip()
-    can_register = bool(clean_name and clean_name.lower() != "wood" and len(normal_uploads) >= 2)
-    if clean_name.lower() == "wood":
-        st.warning("wood는 기본 제품 이름으로 예약되어 있습니다. 다른 이름을 입력해 주세요.")
-    elif normal_uploads and len(normal_uploads) < 2:
-        st.warning("판정 기준을 계산하려면 정상 사진이 2장 이상 필요합니다.")
-
-    if st.button("제품 등록 및 메모리 뱅크 생성", type="primary", disabled=not can_register):
-        try:
-            normal_images = [Image.open(BytesIO(upload.getvalue())).convert("RGB") for upload in normal_uploads]
-            with st.spinner("정상 사진의 특징을 추출하고 제품을 등록하고 있습니다."):
-                info = runtime.register_product(clean_name, normal_images, persist=False)
-            st.session_state["registered_patchcore_product"] = clean_name
-            st.session_state["registered_patchcore_info"] = info
-            st.session_state.pop("registered_product_test_result", None)
-            st.session_state["registered_product_test_enabled"] = False
-            st.success(f"{clean_name} 제품을 등록했습니다. 재학습 없이 메모리 뱅크를 만들었습니다.")
-        except Exception as error:
-            st.error(f"제품 등록을 완료하지 못했습니다: {error}")
+    step_header(1, "정상 이미지 등록")
+    tab_demo, tab_upload = st.tabs(["예시 세트", "직접 업로드"])
+    with tab_demo:
+        st.caption("시연용 MVTec 정상 이미지로 등록합니다. 결함 이미지는 사용하지 않습니다.")
+        demo_cols = st.columns(len(DEMO_REGISTRATION))
+        for col, (name, config) in zip(demo_cols, DEMO_REGISTRATION.items()):
+            paths = sorted((DEMO_DIR / name / "register").glob("*.png"))
+            with col:
+                st.markdown(f"**{product_label(name)}**")
+                st.caption(config["note"])
+                if paths:
+                    thumbs = st.columns(min(len(paths), 4))
+                    for index, path in enumerate(paths[:4]):
+                        thumbs[index].image(str(path), use_container_width=True)
+                    if len(paths) > 4:
+                        st.caption(f"외 {len(paths) - 4}장")
+                if st.button(f"{product_label(name)} 등록", key=f"demo_register_{name}",
+                             disabled=not paths, use_container_width=True):
+                    try:
+                        images = [Image.open(path).convert("RGB") for path in paths]
+                        register_and_remember(runtime, name, images, config["margin"])
+                    except Exception as error:
+                        st.error(f"제품 등록을 완료하지 못했습니다: {error}")
+    with tab_upload:
+        product_name = st.text_input("제품 이름", placeholder="예: drone_panel")
+        normal_uploads = st.file_uploader(
+            "결함이 없는 정상 사진 (2장 이상)",
+            type=["png", "jpg", "jpeg"],
+            accept_multiple_files=True,
+            key="register_normal_images",
+            help="결함이 없는 같은 제품 표면을 서로 다른 위치에서 찍은 사진을 골라 주세요.",
+        )
+        normal_uploads = normal_uploads or []
+        st.caption(
+            "평평한 표면(목재·타일)은 2장으로 충분하지만, 형태가 있는 물체(너트 등)는 4장 이상을 권장합니다."
+        )
+        clean_name = product_name.strip()
+        can_register = bool(clean_name and clean_name.lower() != "wood" and len(normal_uploads) >= 2)
+        if clean_name.lower() == "wood":
+            st.warning("wood는 기본 제품 이름입니다. 다른 이름을 입력하세요.")
+        elif normal_uploads and len(normal_uploads) < 2:
+            st.warning("판정 기준을 정하려면 정상 이미지가 2장 이상 필요합니다.")
+        if st.button("등록", type="primary", disabled=not can_register):
+            try:
+                images = [Image.open(BytesIO(upload.getvalue())).convert("RGB") for upload in normal_uploads]
+                register_and_remember(runtime, clean_name, images, 1.2)
+            except Exception as error:
+                st.error(f"제품 등록을 완료하지 못했습니다: {error}")
+    st.caption("등록 데이터는 현재 세션에만 유지되며 파일로 저장하지 않습니다.")
 
     registered_name = st.session_state.get("registered_patchcore_product")
     if registered_name not in runtime.products:
         return
 
     info = runtime.meta["products"][registered_name]
-    st.markdown("#### 등록 결과와 판정 기준")
+    step_header(2, "판정 기준", product_label(registered_name))
+    st.markdown(
+        "정상 이미지를 한 장씩 빼고 나머지와 비교한 최대 점수(leave-one-out)에 여유 계수를 곱해 기준을 정합니다."
+    )
     initial_margin = float(info.get("margin", 1.2))
     margin = st.slider(
-        "정상 사진 여유 계수",
+        "여유 계수",
         min_value=1.0,
         max_value=1.5,
         value=min(max(initial_margin, 1.0), 1.5),
         step=0.05,
         key=f"margin_{registered_name}",
-        help="정상 사진만으로 만든 기준입니다. 정상 제품을 결함으로 판정하면 계수를 조금씩 올려 조정해 주세요.",
+        help="정상을 결함으로 판정하면 올리고, 결함을 놓치면 내립니다.",
     )
     threshold = runtime.set_margin(registered_name, margin)
     detail_cols = st.columns(3)
-    detail_cols[0].metric("메모리 뱅크", f"{info['memory_bank_rows']:,}개 패치")
-    detail_cols[1].metric("판정 기준", f"{threshold:.2f}")
-    detail_cols[2].metric("여유 계수", f"×{margin:.2f}")
+    detail_cols[0].metric("정상 이미지", f"{info.get('normal_images', '—')}장")
+    detail_cols[1].metric("메모리 뱅크", f"{info['memory_bank_rows']:,}개",
+                          help="메모리 뱅크에 저장된 정상 패치 수")
+    detail_cols[2].metric("판정 기준", f"{threshold:.2f}", delta=f"여유 ×{margin:.2f}", delta_color="off")
 
-    st.markdown("#### 등록한 제품 검사")
-    test_upload = st.file_uploader(
-        "검사할 이미지",
-        type=["png", "jpg", "jpeg"],
-        key="registered_product_test_image",
-    )
+    step_header(3, "검사")
+    test_image, test_label = None, None
+    tab_demo_test, tab_upload_test = st.tabs(["예시 이미지", "직접 업로드"])
+    with tab_demo_test:
+        demo_image, demo_label = pick_demo_image(registered_name, "register")
+    with tab_upload_test:
+        test_upload = st.file_uploader("검사할 사진", type=["png", "jpg", "jpeg"], key="registered_product_test_image")
     if test_upload is not None:
         test_image = Image.open(BytesIO(test_upload.getvalue())).convert("RGB")
-        if st.button("등록 제품 검사", type="primary", key="run_registered_product_test"):
-            st.session_state["registered_product_test_enabled"] = True
-        if st.session_state.get("registered_product_test_enabled"):
-            try:
-                with st.spinner("등록한 제품 기준으로 검사하고 있습니다."):
-                    result = runtime.predict(test_image, product=registered_name, fmt="fp32")
-                render_prediction(test_image, result, runtime, registered_name)
-            except Exception as error:
-                st.error(f"추론을 완료하지 못했습니다: {error}")
+        test_label = test_upload.name
+    elif demo_image is not None:
+        test_image, test_label = demo_image, demo_label
+    if test_image is None:
+        return
+
+    if st.button("검사 실행", type="primary", key="run_registered_product_test"):
+        st.session_state["registered_product_test_key"] = (registered_name, test_label)
+    if st.session_state.get("registered_product_test_key") == (registered_name, test_label):
+        try:
+            with st.spinner("검사 중..."):
+                result = runtime.predict(test_image, product=registered_name, fmt="fp32")
+            st.divider()
+            render_prediction(test_image, result, runtime, registered_name, test_label)
+        except Exception as error:
+            st.error(f"추론을 완료하지 못했습니다: {error}")
     else:
-        st.session_state["registered_product_test_enabled"] = False
+        st.image(test_image, caption=test_label, width=280)
 
 def render_model_comparison() -> None:
-    st.subheader("7종 비지도 모델 성능 비교")
-    st.caption("평가 결과와 예측 시각화를 바탕으로 모델별 성능을 살펴봅니다.")
+    st.subheader("모델 결과 비교")
+    st.markdown(
+        "<div class='intro'><p>비지도 이상 탐지 모델 7종을 MVTec AD wood로 비교했습니다. AUROC는 1에 가까울수록 정상과 결함을 잘 구분합니다. "
+        "정확도와 크기의 균형이 좋은 PatchCore를 경량화(243 MB → 6 MB, CPU 359 ms → 55 ms)해 검사 화면에 사용합니다.</p></div>",
+        unsafe_allow_html=True,
+    )
 
     wood_rows = [row for row in read_metric_files() if row["metrics"]]
     if not wood_rows:
@@ -662,8 +862,8 @@ def render_model_guide() -> None:
                 row = rows_by_name.get(model_name)
                 with cols[index % 2]:
                     st.markdown(
-                        f"<div style='background:#142238;border:1px solid #263a55;border-radius:14px;padding:16px;margin:4px 0 12px'>"
-                        f"<div style='color:#7dbbff;font-size:0.85rem'>{detail['family']}</div>"
+                        f"<div style='background:transparent;border:1px solid #262b33;border-radius:6px;padding:16px;margin:4px 0 12px'>"
+                        f"<div style='color:#7d8794;font-size:0.8rem'>{detail['family']}</div>"
                         f"<div style='font-size:1.25rem;font-weight:700;margin-top:4px'>{model_name}</div></div>",
                         unsafe_allow_html=True,
                     )
@@ -853,51 +1053,93 @@ def render_fewshot_experiment() -> None:
     )
 
 
-st.set_page_config(page_title="SpotLess", page_icon="🔍", layout="wide")
+st.set_page_config(page_title="SpotLess", page_icon="◎", layout="wide")
 st.markdown(
     """
     <style>
-    .stApp { background: linear-gradient(135deg, #0b1220 0%, #101a2b 100%); color: #edf4ff; }
+    .stApp { background: #0f1216; color: #e6e9ee; }
     .block-container {
-        max-width: 1250px;
-        padding-top: 4.5rem !important;
+        max-width: 1180px;
+        padding-top: 4rem !important;
         padding-bottom: 3rem;
         scroll-padding-top: 5rem;
     }
-    [data-testid="stSidebar"] { background: #0e1726; border-right: 1px solid #223149; }
+    [data-testid="stSidebar"] { background: #13171c; border-right: 1px solid #22272e; }
     h1, h2, h3 {
-        color: #f4f8ff;
-        letter-spacing: -0.03em;
+        color: #f2f4f7;
+        letter-spacing: -0.02em;
         scroll-margin-top: 5rem;
     }
+    h1 { font-weight: 700; }
     @media (max-width: 640px) {
-        .block-container { padding-top: 4rem !important; }
+        .block-container { padding-top: 3.5rem !important; }
     }
-    [data-testid="stMetric"] { background: #142238; border: 1px solid #263a55; border-radius: 14px; padding: 14px 18px; }
-    [data-testid="stFileUploader"] section { background: #121e30; border: 1px dashed #3a5873; border-radius: 14px; }
-    hr { border-color: #26364d; }
+    [data-testid="stMetric"] { background: transparent; border: 1px solid #262b33; border-radius: 6px; padding: 12px 16px; }
+    [data-testid="stMetricLabel"] p { color: #8b939e; font-size: 0.8rem; }
+    [data-testid="stFileUploader"] section { background: #14181d; border: 1px dashed #333a44; border-radius: 6px; }
+    hr { border-color: #22272e; }
+    .eyebrow { color: #7d8794; font-size: 0.75rem; letter-spacing: 0.12em; text-transform: uppercase; }
+    .intro { border-top: 1px solid #262b33; border-bottom: 1px solid #262b33; padding: 14px 0; margin: 0 0 8px; }
+    .intro p { color: #aeb5bf; margin: 0; line-height: 1.65; max-width: 860px; }
+    .flow { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 0; margin: 14px 0 0; padding: 0; }
+    .flow li { color: #8b939e; font-size: 0.88rem; padding: 0 14px; border-left: 1px solid #262b33; counter-increment: f; }
+    .flow li:first-child { border-left: none; padding-left: 0; }
+    .flow li b { display: block; color: #e6e9ee; font-weight: 600; margin-bottom: 2px; }
+    @media (max-width: 760px) { .flow { grid-template-columns: 1fr; gap: 8px; } .flow li { border-left: none; padding: 0; } }
+    .step { display: flex; align-items: baseline; gap: 10px; margin: 26px 0 8px; flex-wrap: wrap; }
+    .step-num { color: #5b8def; font-weight: 600; font-variant-numeric: tabular-nums; font-size: 0.85rem; }
+    .step-title { font-size: 1.05rem; font-weight: 600; color: #f2f4f7; }
+    .step-hint { color: #7d8794; font-size: 0.85rem; }
+    .label { color: #8b939e; font-size: 0.8rem; margin-bottom: 6px; }
+    .verdict { border-left: 4px solid; padding: 10px 0 10px 16px; margin: 6px 0 14px; }
+    .verdict.good { border-color: #3fa66b; }
+    .verdict.bad { border-color: #e05a47; }
+    .verdict-tag { color: #7d8794; font-size: 0.72rem; letter-spacing: 0.12em; }
+    .verdict-title { font-size: 1.7rem; font-weight: 700; }
+    .verdict.good .verdict-title { color: #5cc187; }
+    .verdict.bad .verdict-title { color: #f07563; }
+    .verdict-sub { color: #aeb5bf; font-size: 0.92rem; }
+    .gauge-wrap { margin: 4px 0 20px; max-width: 640px; }
+    .gauge { position: relative; height: 8px; background: #22272e; border-radius: 2px; }
+    .gauge-fill { height: 100%; border-radius: 2px; }
+    .gauge-line { position: absolute; left: 50%; top: -4px; bottom: -4px; width: 2px; background: #e6e9ee; }
+    .gauge-labels { display: flex; justify-content: space-between; color: #7d8794; font-size: 0.75rem; margin-top: 6px; }
+    .gauge-text { color: #c4cad2; margin-top: 4px; font-size: 0.9rem; }
+    .truth { color: #aeb5bf; font-size: 0.92rem; margin: -6px 0 14px 20px; }
+    .truth b { color: #e6e9ee; }
+    .legend { display: flex; align-items: center; gap: 8px; color: #8b939e; font-size: 0.78rem; }
+    .legend-bar { flex: 1; height: 6px; border-radius: 2px;
+                  background: linear-gradient(90deg, #00007f, #0000ff, #00ffff, #ffff00, #ff0000, #7f0000); }
     </style>
     """,
     unsafe_allow_html=True,
 )
 
-st.markdown("**SPOTLESS  /  VISUAL INSPECTION**")
-st.title("표면 결함 검사")
-st.caption("경량 PatchCore로 표면을 검사하고, 새 제품은 정상 사진으로 등록할 수 있습니다.")
+PAGES = {
+    "검사": render_inspection,
+    "새 제품 등록": render_product_registration,
+    "모델 결과 비교": render_model_comparison,
+    "연구자용 상세 분석": render_model_guide,
+}
+
+st.markdown("<div class='eyebrow'>Surface anomaly inspection</div>", unsafe_allow_html=True)
+st.title("SpotLess")
 
 with st.sidebar:
     st.markdown("### 화면 선택")
-    page = st.radio(
-        "",
-        ["검사", "새 제품 등록", "모델 결과 비교", "연구자용 상세 분석"],
-        label_visibility="collapsed",
+    page = st.radio("화면", list(PAGES), label_visibility="collapsed")
+    st.caption(
+        "검사 · 새 제품 등록은 실제 추론, 아래 두 화면은 실험 결과입니다."
     )
+    with st.expander("용어", expanded=False):
+        st.markdown(
+            "- **이상 탐지**: 정상 사진만 배우고, 평소와 다른 곳을 찾는 방식\n"
+            "- **히트맵**: AI가 이상하다고 본 정도를 색으로 칠한 그림 (붉을수록 의심)\n"
+            "- **PatchCore**: 사진을 작은 조각으로 나눠 정상 조각과 비교하는 모델 (이 화면에서 쓰는 모델)\n"
+            "- **메모리 뱅크**: 정상 사진 조각의 특징을 모아 둔 저장소\n"
+            "- **AUROC**: 정상과 결함을 얼마나 잘 구분하는지 (1에 가까울수록 좋음, 0.5는 찍기 수준)\n"
+            "- **경량화**: 정확도는 지키면서 모델을 작고 빠르게 만드는 것\n"
+            "- **INT8 양자화**: 모델의 숫자를 8비트 정수로 바꿔 크기를 줄이는 것"
+        )
 
-if page == "검사":
-    render_inspection()
-elif page == "새 제품 등록":
-    render_product_registration()
-elif page == "모델 결과 비교":
-    render_model_comparison()
-else:
-    render_model_guide()
+PAGES[page]()
